@@ -8,13 +8,13 @@
 	<h1>Profile</h1>
 </div>
 
-<form method="POST" class="panel form-wide">
+<form method="POST" class="panel">
 	<header class="panel-header">
 		<h2>Organization</h2>
 		<div class="actions"><span class="count">{data.profile?.client_type}</span></div>
 	</header>
 	<fieldset class="panel-body fieldset">
-		<div class="field-row">
+		<div class="field-grid">
 			<div>
 				<label class="label" for="name">Contact name</label>
 				<input id="name" name="name" class="input" value={data.profile?.display_name} />
@@ -23,17 +23,15 @@
 				<label class="label" for="phone">Phone</label>
 				<input id="phone" name="phone" type="tel" class="input" value={data.phone} />
 			</div>
-		</div>
-
-		<label class="label" for="organization">Organization</label>
-		<input
-			id="organization"
-			name="organization"
-			class="input"
-			value={data.profile?.organization_name}
-		/>
-
-		<div class="field-row">
+			<div>
+				<label class="label" for="organization">Organization</label>
+				<input
+					id="organization"
+					name="organization"
+					class="input"
+					value={data.profile?.organization_name}
+				/>
+			</div>
 			<div>
 				<label class="label" for="industry">Industry</label>
 				<input id="industry" name="industry" class="input" value={data.profile?.industry} />

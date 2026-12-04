@@ -3,6 +3,22 @@
 	import favicon from '#lib/assets/favicon.svg';
 	import { afterNavigate } from '$app/navigation';
 	import { page } from '$app/state';
+	import type { Component } from 'svelte';
+	import Briefcase from '@lucide/svelte/icons/briefcase';
+	import ChartColumn from '@lucide/svelte/icons/chart-column';
+	import CreditCard from '@lucide/svelte/icons/credit-card';
+	import FolderKanban from '@lucide/svelte/icons/folder-kanban';
+	import LogIn from '@lucide/svelte/icons/log-in';
+	import LogOut from '@lucide/svelte/icons/log-out';
+	import Menu from '@lucide/svelte/icons/menu';
+	import Scale from '@lucide/svelte/icons/scale';
+	import Search from '@lucide/svelte/icons/search';
+	import Send from '@lucide/svelte/icons/send';
+	import Tags from '@lucide/svelte/icons/tags';
+	import UserPlus from '@lucide/svelte/icons/user-plus';
+	import UserRound from '@lucide/svelte/icons/user-round';
+	import Users from '@lucide/svelte/icons/users';
+	import Wallet from '@lucide/svelte/icons/wallet';
 	import type { LayoutProps } from './$types';
 
 	let { data, children }: LayoutProps = $props();
@@ -10,39 +26,38 @@
 
 	afterNavigate(() => (open = false));
 
-	const links = {
+	type Link = [href: string, label: string, icon: Component];
+
+	const links: Record<string, Link[]> = {
 		freelancer: [
-			['/projects', 'Find projects'],
-			['/freelancer/proposals', 'Proposals'],
-			['/freelancer/assignments', 'Assignments'],
-			['/freelancer/payments', 'Payments'],
-			['/freelancer/profile', 'Profile']
+			['/projects', 'Find projects', Search],
+			['/freelancer/proposals', 'Proposals', Send],
+			['/freelancer/assignments', 'Assignments', Briefcase],
+			['/freelancer/payments', 'Payments', Wallet],
+			['/freelancer/profile', 'Profile', UserRound]
 		],
 		client: [
-			['/client/projects', 'My projects'],
-			['/client/freelancers', 'Freelancers'],
-			['/client/payments', 'Payments'],
-			['/client/profile', 'Profile']
+			['/client/projects', 'My projects', FolderKanban],
+			['/client/freelancers', 'Freelancers', Users],
+			['/client/payments', 'Payments', Wallet],
+			['/client/profile', 'Profile', UserRound]
 		],
 		admin: [
-			['/admin/users', 'Users'],
-			['/admin/skills', 'Skills'],
-			['/admin/projects', 'Projects'],
-			['/admin/payments', 'Payments'],
-			['/admin/disputes', 'Disputes']
+			['/admin/users', 'Users', Users],
+			['/admin/skills', 'Skills', Tags],
+			['/admin/projects', 'Projects', FolderKanban],
+			['/admin/payments', 'Payments', CreditCard],
+			['/admin/disputes', 'Disputes', Scale]
 		],
-		manager: [['/manager/reports', 'Reports']]
+		manager: [['/manager/reports', 'Reports', ChartColumn]],
+		guest: [
+			['/projects', 'Browse projects', Search],
+			['/login', 'Log in', LogIn],
+			['/register', 'Register', UserPlus]
+		]
 	};
 
-	const nav = $derived(
-		data.user
-			? links[data.user.role]
-			: [
-					['/projects', 'Browse projects'],
-					['/login', 'Log in'],
-					['/register', 'Register']
-				]
-	);
+	const nav = $derived(links[data.user?.role ?? 'guest']);
 
 	const initials = $derived(
 		(data.user?.name ?? '')
@@ -68,16 +83,7 @@
 	<div class="drawer-content">
 		<header class="topbar lg:hidden">
 			<label for="nav" class="btn btn-square btn-ghost btn-sm" aria-label="Open menu">
-				<svg
-					width="18"
-					height="18"
-					viewBox="0 0 24 24"
-					fill="none"
-					stroke="currentColor"
-					stroke-width="2"
-				>
-					<path d="M4 7h16M4 12h16M4 17h16" />
-				</svg>
+				<Menu size={18} />
 			</label>
 			<a href="/" class="brand"><span class="brand-mark">AI</span>AI Freelance</a>
 		</header>
@@ -96,8 +102,12 @@
 				{#if data.user}
 					<li class="menu-title capitalize">{data.user.role}</li>
 				{/if}
-				{#each nav as [href, label] (href)}
-					<li><a {href} class:menu-active={active(href)}>{label}</a></li>
+				{#each nav as [href, label, Icon] (href)}
+					<li>
+						<a {href} class:menu-active={active(href)}>
+							<Icon size={18} strokeWidth={1.75} />{label}
+						</a>
+					</li>
 				{/each}
 			</ul>
 
@@ -110,18 +120,7 @@
 					</span>
 					<form method="POST" action="/logout">
 						<button class="btn btn-square btn-ghost btn-sm" aria-label="Log out" title="Log out">
-							<svg
-								width="16"
-								height="16"
-								viewBox="0 0 24 24"
-								fill="none"
-								stroke="currentColor"
-								stroke-width="2"
-								stroke-linecap="round"
-								stroke-linejoin="round"
-							>
-								<path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l5-5-5-5M15 12H3" />
-							</svg>
+							<LogOut size={16} strokeWidth={1.75} />
 						</button>
 					</form>
 				</div>

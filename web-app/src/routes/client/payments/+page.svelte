@@ -1,44 +1,59 @@
 <script lang="ts">
+	import Status from '#lib/components/Status.svelte';
 	import type { PageProps } from './$types';
 
-	let { form }: PageProps = $props();
+	let { data, form }: PageProps = $props();
 </script>
 
-<h1 class="mb-4 text-2xl font-semibold">Payments</h1>
+<div class="page-header">
+	<h1>Payments</h1>
+</div>
 
-<form method="POST" class="mb-8 max-w-md">
-	<fieldset class="fieldset rounded-box border border-base-300 p-4">
-		<legend class="fieldset-legend">Make a payment</legend>
+<div class="split">
+	<section class="panel">
+		<header class="panel-header">
+			<h2>History</h2>
+			<div class="actions"><span class="count">{data.payments.length}</span></div>
+		</header>
+		<table class="table">
+			<thead>
+				<tr><th>Project</th><th>Date</th><th class="num">Amount</th><th>Status</th></tr>
+			</thead>
+			<tbody>
+				{#each data.payments as p (p.id)}
+					<tr>
+						<td>{p.project}<span class="sub">{p.freelancer}</span></td>
+						<td>{p.date}</td>
+						<td class="num">{p.amount}<span class="sub">{p.outstanding} left</span></td>
+						<td><Status value={p.status} /></td>
+					</tr>
+				{:else}
+					<tr><td colspan="4" class="empty">No payments yet</td></tr>
+				{/each}
+			</tbody>
+		</table>
+	</section>
 
-		<label class="label" for="assignment">Assignment</label>
-		<select id="assignment" name="assignment" class="select w-full" required>
-			<option value="" disabled selected>Choose an assignment</option>
-		</select>
+	<form method="POST" class="panel">
+		<header class="panel-header"><h2>Make a payment</h2></header>
+		<fieldset class="panel-body fieldset">
+			<label class="label" for="assignment">Assignment</label>
+			<select id="assignment" name="assignment" class="select" required>
+				<option value="" disabled selected>Choose an assignment</option>
+				{#each data.assignments.filter((a) => a.outstanding > 0) as a (a.id)}
+					<option value={a.id}>{a.label} · ${a.outstanding} outstanding</option>
+				{/each}
+			</select>
 
-		<label class="label" for="amount">Amount</label>
-		<input
-			id="amount"
-			name="amount"
-			type="number"
-			min="0"
-			step="0.01"
-			class="input w-full"
-			required
-		/>
+			<label class="label" for="amount">Amount ($)</label>
+			<input id="amount" name="amount" type="number" min="0" step="0.01" class="input" required />
 
-		{#if form?.success}
-			<p class="text-success">Payment recorded.</p>
-		{/if}
-
-		<button class="btn mt-4 btn-primary">Pay</button>
-	</fieldset>
-</form>
-
-<table class="table">
-	<thead>
-		<tr><th>Project</th><th>Freelancer</th><th>Amount</th><th>Outstanding</th><th>Status</th></tr>
-	</thead>
-	<tbody>
-		<tr><td colspan="5" class="opacity-60">No payments yet.</td></tr>
-	</tbody>
-</table>
+			<div class="form-actions">
+				<button class="btn btn-primary">Pay</button>
+				{#if form?.success}
+					<span class="feedback text-success">Payment recorded</span>
+				{/if}
+			</div>
+		</fieldset>
+	</form>
+</div>

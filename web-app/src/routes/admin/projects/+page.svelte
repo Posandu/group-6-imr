@@ -1,38 +1,70 @@
 <script lang="ts">
+	import Status from '#lib/components/Status.svelte';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
 </script>
 
-<h1 class="mb-4 text-2xl font-semibold">Projects and proposals</h1>
+<div class="page-header">
+	<h1>Projects and proposals</h1>
+</div>
 
-<form class="mb-6 flex gap-2">
-	<select name="status" class="select" value={data.status}>
-		<option value="">Any status</option>
-		<option>Open</option>
-		<option>Assigned</option>
-		<option>In progress</option>
-		<option>Completed</option>
-	</select>
-	<button class="btn">Filter</button>
-</form>
+<div class="vstack">
+	<section class="panel">
+		<header class="panel-header">
+			<h2>Projects</h2>
+			<form class="actions">
+				<select name="status" class="select w-44" value={data.status}>
+					<option value="">Any status</option>
+					{#each data.statuses as s (s)}
+						<option value={s}>{s.replace('-P', ' p')}</option>
+					{/each}
+				</select>
+				<button class="btn">Filter</button>
+			</form>
+		</header>
+		<table class="table">
+			<thead>
+				<tr>
+					<th>Project</th><th class="num">Budget</th><th class="num">Proposals</th><th>Status</th>
+				</tr>
+			</thead>
+			<tbody>
+				{#each data.projects as p (p.id)}
+					<tr>
+						<td><a href="/projects/{p.id}">{p.title}</a><span class="sub">{p.client}</span></td>
+						<td class="num">{p.budget}</td>
+						<td class="num">{p.proposals}</td>
+						<td><Status value={p.status} /></td>
+					</tr>
+				{:else}
+					<tr><td colspan="4" class="empty">No projects with this status</td></tr>
+				{/each}
+			</tbody>
+		</table>
+	</section>
 
-<h2 class="mb-2 font-semibold">Projects</h2>
-<table class="table mb-8">
-	<thead>
-		<tr><th>Title</th><th>Client</th><th>Budget</th><th>Proposals</th><th>Status</th></tr>
-	</thead>
-	<tbody>
-		<tr><td colspan="5" class="opacity-60">No projects.</td></tr>
-	</tbody>
-</table>
-
-<h2 class="mb-2 font-semibold">Proposals</h2>
-<table class="table">
-	<thead>
-		<tr><th>Project</th><th>Freelancer</th><th>Bid</th><th>Status</th></tr>
-	</thead>
-	<tbody>
-		<tr><td colspan="4" class="opacity-60">No proposals.</td></tr>
-	</tbody>
-</table>
+	<section class="panel">
+		<header class="panel-header">
+			<h2>Proposals</h2>
+			<div class="actions"><span class="count">{data.proposals.length}</span></div>
+		</header>
+		<table class="table">
+			<thead>
+				<tr><th>Freelancer</th><th>Project</th><th class="num">Bid</th><th>Status</th></tr>
+			</thead>
+			<tbody>
+				{#each data.proposals as p (p.id)}
+					<tr>
+						<td>{p.freelancer}</td>
+						<td>{p.project}</td>
+						<td class="num">{p.bid}</td>
+						<td><Status value={p.status} /></td>
+					</tr>
+				{:else}
+					<tr><td colspan="4" class="empty">No proposals</td></tr>
+				{/each}
+			</tbody>
+		</table>
+	</section>
+</div>

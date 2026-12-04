@@ -1,35 +1,90 @@
 <script lang="ts">
+	import Status from '#lib/components/Status.svelte';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
+	const p = $derived(data.project);
+	const canApply = $derived(data.user?.role === 'freelancer' && p.status === 'Open');
 </script>
 
-<h1 class="text-2xl font-semibold">Project #{data.id}</h1>
+<div class="page-header">
+	<h1>{p.title}</h1>
+	<Status value={p.status} />
+</div>
 
-<section class="my-6">
-	<h2 class="mb-2 font-semibold">Requirements</h2>
-	<p class="opacity-60">No requirements listed.</p>
-</section>
+<div class={canApply ? 'split' : ''}>
+	<section class="panel">
+		<dl class="facts">
+			<div>
+				<dt>Budget</dt>
+				<dd>{p.budget}</dd>
+			</div>
+			<div>
+				<dt>Deadline</dt>
+				<dd>{p.deadline}</dd>
+			</div>
+			<div>
+				<dt>Area</dt>
+				<dd>{p.area}</dd>
+			</div>
+			<div>
+				<dt>Client</dt>
+				<dd>{p.client}</dd>
+			</div>
+		</dl>
+		<div class="panel-body">
+			<h2>Brief</h2>
+			<p class="prose-block">{p.description}</p>
+			<h2>Required skills</h2>
+			<div class="tags">
+				{#each p.skills as s (s)}
+					<span class="badge badge-soft">{s}</span>
+				{:else}
+					<p class="muted">No skills listed</p>
+				{/each}
+			</div>
+		</div>
+	</section>
 
-{#if data.user?.role === 'freelancer'}
-	<form method="POST" action="?/submitProposal" class="max-w-md">
-		<fieldset class="fieldset rounded-box border border-base-300 p-4">
-			<legend class="fieldset-legend">Submit a proposal</legend>
+	{#if canApply}
+		<section class="panel">
+			<header class="panel-header"><h2>Send a proposal</h2></header>
+			{#if data.alreadyApplied}
+				<p class="panel-body muted">You have already sent a proposal for this project.</p>
+			{:else}
+				<form method="POST" action="?/submitProposal">
+					<fieldset class="panel-body fieldset">
+						<div class="field-row">
+							<div>
+								<label class="label" for="bid">Bid ($)</label>
+								<input
+									id="bid"
+									name="bid"
+									type="number"
+									min="0"
+									step="0.01"
+									class="input"
+									required
+								/>
+							</div>
+							<div>
+								<label class="label" for="timeline">Days</label>
+								<input id="timeline" name="timeline" type="number" min="1" class="input" required />
+							</div>
+						</div>
 
-			<label class="label" for="bid">Bid amount</label>
-			<input id="bid" name="bid" type="number" min="0" step="0.01" class="input w-full" required />
+						<label class="label" for="note">Cover note</label>
+						<textarea id="note" name="note" class="textarea" rows="5"></textarea>
 
-			<label class="label" for="timeline">Timeline (days)</label>
-			<input id="timeline" name="timeline" type="number" min="1" class="input w-full" required />
-
-			<label class="label" for="note">Cover note</label>
-			<textarea id="note" name="note" class="textarea w-full" rows="4"></textarea>
-
-			{#if form?.success}
-				<p class="text-success">Proposal sent.</p>
+						<div class="form-actions">
+							<button class="btn btn-primary">Send proposal</button>
+							{#if form?.success}
+								<span class="feedback text-success">Proposal sent</span>
+							{/if}
+						</div>
+					</fieldset>
+				</form>
 			{/if}
-
-			<button class="btn mt-4 btn-primary">Send proposal</button>
-		</fieldset>
-	</form>
-{/if}
+		</section>
+	{/if}
+</div>

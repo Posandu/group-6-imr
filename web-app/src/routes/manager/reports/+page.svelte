@@ -1,31 +1,93 @@
-<h1 class="mb-6 text-2xl font-semibold">Reports</h1>
+<script lang="ts">
+	import type { PageProps } from './$types';
 
-<div class="stats mb-8 w-full border border-base-300">
-	<div class="stat">
-		<div class="stat-title">Projects</div>
-		<div class="stat-value">0</div>
-	</div>
+	let { data }: PageProps = $props();
+	const s = $derived(data.stats);
+	const lists = $derived([
+		{ title: 'Top freelancers', note: 'by agreed value', rows: data.topFreelancers },
+		{ title: 'Top clients', note: 'by amount paid', rows: data.topClients },
+		{ title: 'Popular AI areas', note: 'by projects posted', rows: data.popularAreas }
+	]);
+</script>
+
+<div class="page-header">
+	<h1>Reports</h1>
+</div>
+
+<div class="stats">
 	<div class="stat">
 		<div class="stat-title">Revenue</div>
-		<div class="stat-value">$0</div>
+		<div class="stat-value">{s.revenue}</div>
+		<div class="stat-desc">Fees from {s.payments} completed payments</div>
+	</div>
+	<div class="stat">
+		<div class="stat-title">Projects</div>
+		<div class="stat-value">{s.projects}</div>
+		<div class="stat-desc">{s.openProjects} open for proposals</div>
 	</div>
 	<div class="stat">
 		<div class="stat-title">Freelancers</div>
-		<div class="stat-value">0</div>
+		<div class="stat-value">{s.freelancers}</div>
+		<div class="stat-desc">{s.activeFreelancers} on active work</div>
 	</div>
 	<div class="stat">
 		<div class="stat-title">Clients</div>
-		<div class="stat-value">0</div>
+		<div class="stat-value">{s.clients}</div>
+		<div class="stat-desc">From {s.countries} countries</div>
 	</div>
 </div>
 
-<div class="grid gap-6 md:grid-cols-2">
-	{#each ['Projects by status', 'Revenue by month', 'Top freelancers', 'Popular AI services', 'Top clients'] as title (title)}
-		<div class="card border border-base-300">
-			<div class="card-body">
-				<h2 class="card-title text-base">{title}</h2>
-				<p class="opacity-60">No data yet.</p>
+<div class="vstack">
+	<div class="split">
+		<section class="panel">
+			<header class="panel-header">
+				<h2>Revenue by month</h2>
+				<p>Platform fees</p>
+			</header>
+			<div class="panel-body">
+				<div class="bars">
+					{#each data.revenue as m (m.label)}
+						<div class="bar" class:current={m.current}>
+							<span class="value">{m.value}</span>
+							<span class="fill" style="height: {m.share * 160}px"></span>
+							<span class="label">{m.label}</span>
+						</div>
+					{/each}
+				</div>
 			</div>
-		</div>
-	{/each}
+		</section>
+
+		<section class="panel">
+			<header class="panel-header"><h2>Projects by status</h2></header>
+			<ul class="panel-body ranked">
+				{#each data.byStatus as r (r.label)}
+					<li>
+						<span>{r.label}</span><span class="value">{r.value}</span>
+						<span class="track"><span style="width: {r.share * 100}%"></span></span>
+					</li>
+				{/each}
+			</ul>
+		</section>
+	</div>
+
+	<div class="grid gap-5 lg:grid-cols-3">
+		{#each lists as list (list.title)}
+			<section class="panel">
+				<header class="panel-header">
+					<h2>{list.title}</h2>
+					<p>{list.note}</p>
+				</header>
+				<ul class="panel-body ranked">
+					{#each list.rows as r (r.label)}
+						<li>
+							<span>{r.label}</span><span class="value">{r.value}</span>
+							<span class="track"><span style="width: {r.share * 100}%"></span></span>
+						</li>
+					{:else}
+						<li class="muted">No data yet</li>
+					{/each}
+				</ul>
+			</section>
+		{/each}
+	</div>
 </div>

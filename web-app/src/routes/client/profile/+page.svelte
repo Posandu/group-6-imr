@@ -1,31 +1,54 @@
 <script lang="ts">
 	import type { PageProps } from './$types';
 
-	let { form }: PageProps = $props();
+	let { data, form }: PageProps = $props();
 </script>
 
-<h1 class="mb-4 text-2xl font-semibold">My profile</h1>
+<div class="page-header">
+	<h1>Profile</h1>
+</div>
 
-<form method="POST" class="max-w-md">
-	<fieldset class="fieldset rounded-box border border-base-300 p-4">
-		<legend class="fieldset-legend">Organization</legend>
-
-		<label class="label" for="name">Contact name</label>
-		<input id="name" name="name" class="input w-full" />
+<form method="POST" class="panel form-wide">
+	<header class="panel-header">
+		<h2>Organization</h2>
+		<div class="actions"><span class="count">{data.profile?.client_type}</span></div>
+	</header>
+	<fieldset class="panel-body fieldset">
+		<div class="field-row">
+			<div>
+				<label class="label" for="name">Contact name</label>
+				<input id="name" name="name" class="input" value={data.profile?.display_name} />
+			</div>
+			<div>
+				<label class="label" for="phone">Phone</label>
+				<input id="phone" name="phone" type="tel" class="input" value={data.phone} />
+			</div>
+		</div>
 
 		<label class="label" for="organization">Organization</label>
-		<input id="organization" name="organization" class="input w-full" />
+		<input
+			id="organization"
+			name="organization"
+			class="input"
+			value={data.profile?.organization_name}
+		/>
 
-		<label class="label" for="industry">Industry</label>
-		<input id="industry" name="industry" class="input w-full" />
+		<div class="field-row">
+			<div>
+				<label class="label" for="industry">Industry</label>
+				<input id="industry" name="industry" class="input" value={data.profile?.industry} />
+			</div>
+			<div>
+				<label class="label" for="country">Country</label>
+				<input id="country" name="country" class="input" value={data.profile?.country} />
+			</div>
+		</div>
 
-		<label class="label" for="phone">Phone</label>
-		<input id="phone" name="phone" type="tel" class="input w-full" />
-
-		{#if form?.success}
-			<p class="text-success">Saved.</p>
-		{/if}
-
-		<button class="btn mt-4 btn-primary">Save</button>
+		<div class="form-actions">
+			<button class="btn btn-primary">Save changes</button>
+			{#if form?.success}
+				<span class="feedback text-success">Saved</span>
+			{/if}
+		</div>
 	</fieldset>
 </form>

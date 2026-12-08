@@ -9,6 +9,8 @@
 	const canApply = $derived(data.user?.role === 'freelancer' && p.status === 'Open');
 </script>
 
+<svelte:head><title>{p.title} &gt; AI Freelance</title></svelte:head>
+
 <section class="hero mb-5 rounded-box bg-base-100 ring-1 ring-base-300">
 	<div class="hero-content w-full max-w-none flex-col items-start gap-6 p-6 lg:p-8">
 		<div class="flex flex-wrap items-center gap-2">

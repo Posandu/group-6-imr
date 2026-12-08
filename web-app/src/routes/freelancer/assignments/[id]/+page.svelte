@@ -11,6 +11,8 @@
 	const a = $derived(data.assignment);
 </script>
 
+<svelte:head><title>{a.project} &gt; AI Freelance</title></svelte:head>
+
 <div class="page-header">
 	<h1>{a.project}</h1>
 	<Status value={a.status} />

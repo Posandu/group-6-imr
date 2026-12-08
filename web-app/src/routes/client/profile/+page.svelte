@@ -8,6 +8,8 @@
 	let { data }: PageProps = $props();
 </script>
 
+<svelte:head><title>Profile &gt; AI Freelance</title></svelte:head>
+
 <div class="page-header">
 	<h1>Profile</h1>
 </div>

@@ -12,6 +12,8 @@
 	const s = $derived(data.stats);
 </script>
 
+<svelte:head><title>AI Freelance &gt; Hire AI specialists</title></svelte:head>
+
 {#snippet heading(title: string, href: string)}
 	<div class="mb-6 flex items-end justify-between gap-4">
 		<h2 class="text-2xl font-semibold tracking-tight">{title}</h2>

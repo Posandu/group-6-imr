@@ -8,6 +8,8 @@
 	let { data }: PageProps = $props();
 </script>
 
+<svelte:head><title>My projects &gt; AI Freelance</title></svelte:head>
+
 <div class="page-header">
 	<h1>My projects</h1>
 	<a href="/client/projects/new" class="btn btn-primary">Post a project</a>

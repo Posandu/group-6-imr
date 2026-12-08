@@ -5,6 +5,8 @@
 	let { data }: PageProps = $props();
 </script>
 
+<svelte:head><title>Review &gt; AI Freelance</title></svelte:head>
+
 <ReviewForm
 	title="Review the client"
 	subtitle="{data.reviewee} · {data.project}"

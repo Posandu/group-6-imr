@@ -4,7 +4,7 @@
 	const notFound = $derived(page.status === 404);
 </script>
 
-<svelte:head><title>{page.status} · AI Freelance</title></svelte:head>
+<svelte:head><title>{page.status} &gt; AI Freelance</title></svelte:head>
 
 <div class="form">
 	<div class="page-header">

@@ -66,7 +66,6 @@
 
 <svelte:head>
 	<link rel="icon" href={favicon} />
-	<title>AI Freelance</title>
 </svelte:head>
 
 {#if !data.user}

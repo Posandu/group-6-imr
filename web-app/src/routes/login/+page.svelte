@@ -2,6 +2,8 @@
 	import { enhance } from '$app/forms';
 </script>
 
+<svelte:head><title>Log in &gt; AI Freelance</title></svelte:head>
+
 <div class="form">
 	<div class="page-header">
 		<h1>Log in</h1>

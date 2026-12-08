@@ -13,6 +13,10 @@
 	);
 </script>
 
+<svelte:head>
+	<title>{sv ? 'Request a service' : 'Post a project'} &gt; AI Freelance</title>
+</svelte:head>
+
 <div class="page-header">
 	<h1>{sv ? 'Request a service' : 'Post a project'}</h1>
 </div>

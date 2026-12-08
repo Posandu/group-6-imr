@@ -14,6 +14,8 @@
 	]);
 </script>
 
+<svelte:head><title>Reports &gt; AI Freelance</title></svelte:head>
+
 {#snippet chart(title: string, note: string, months: typeof data.revenue)}
 	<section class="panel">
 		<header class="panel-header">

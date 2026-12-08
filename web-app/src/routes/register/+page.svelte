@@ -9,6 +9,8 @@
 	let clientType = $state('Individual');
 </script>
 
+<svelte:head><title>Register &gt; AI Freelance</title></svelte:head>
+
 <div class="form">
 	<div class="page-header">
 		<h1>Create an account</h1>

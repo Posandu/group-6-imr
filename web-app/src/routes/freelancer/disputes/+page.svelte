@@ -5,4 +5,6 @@
 	let { data }: PageProps = $props();
 </script>
 
+<svelte:head><title>Disputes &gt; AI Freelance</title></svelte:head>
+
 <DisputeList disputes={data.disputes} />

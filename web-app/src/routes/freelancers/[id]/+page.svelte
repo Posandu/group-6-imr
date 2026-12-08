@@ -10,6 +10,8 @@
 	const f = $derived(data.freelancer);
 </script>
 
+<svelte:head><title>{f.name} &gt; AI Freelance</title></svelte:head>
+
 <section class="hero mb-5 rounded-box bg-base-100 ring-1 ring-base-300">
 	<div class="hero-content w-full max-w-none flex-col items-start gap-6 p-6 sm:flex-row lg:p-8">
 		<div class="avatar avatar-placeholder">

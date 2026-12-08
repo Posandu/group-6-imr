@@ -9,6 +9,8 @@
 	let { data }: PageProps = $props();
 </script>
 
+<svelte:head><title>Assignments &gt; AI Freelance</title></svelte:head>
+
 <div class="page-header">
 	<h1>Assignments</h1>
 </div>

@@ -22,12 +22,10 @@
 	<div class="stat">
 		<div class="stat-title">Open</div>
 		<div class="stat-value">{data.summary.open_projects}</div>
-		<div class="stat-desc">taking proposals</div>
 	</div>
 	<div class="stat">
 		<div class="stat-title">In progress</div>
 		<div class="stat-value">{data.summary.in_progress_projects}</div>
-		<div class="stat-desc">freelancer hired</div>
 	</div>
 	<div class="stat">
 		<div class="stat-title">Spent</div>

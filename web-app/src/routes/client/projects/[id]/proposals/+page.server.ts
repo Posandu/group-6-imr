@@ -1,6 +1,7 @@
 import { error, fail } from '@sveltejs/kit';
-import { date, money, rating } from '#lib/format.ts';
-import { disputeAction, disputeRows } from '#lib/server/dispute-action.ts';
+import { date, money, plural, rating } from '#lib/format.ts';
+import { freelancerCard } from '#lib/server/cards.ts';
+import { disputeAction, disputeRows } from '#lib/server/disputes.ts';
 import { listAssignmentDisputes } from '#lib/server/controllers/disputes.ts';
 import {
 	approveAssignment,
@@ -59,14 +60,12 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 			submitted: date(pr.submitted_at),
 			status: pr.proposal_status
 		})),
-		suggested: suggested.map((f) => ({
-			id: f.freelancer_id,
-			name: f.full_name,
-			rate: f.hourly_rate == null ? '–' : money(f.hourly_rate) + '/h',
-			experience: f.experience_years,
-			rating: rating(f.avg_rating),
-			note: `${f.skills_matched} skill${f.skills_matched === 1 ? '' : 's'} matched`
-		}))
+		suggested: suggested.map((f) =>
+			freelancerCard(
+				{ ...f, freelancer_name: f.full_name },
+				`${plural(f.skills_matched, 'skill')} matched`
+			)
+		)
 	};
 };
 

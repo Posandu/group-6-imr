@@ -1,4 +1,4 @@
-import { budget, date } from '#lib/format.ts';
+import { projectCard } from '#lib/server/cards.ts';
 import { listCategories } from '#lib/server/controllers/categories.ts';
 import {
 	listOpenProjects,
@@ -23,16 +23,6 @@ export const load: PageServerLoad = async ({ url }) => {
 		skill,
 		sort,
 		categories,
-		projects: projects.map((p) => ({
-			id: p.project_id,
-			title: p.title,
-			summary: p.summary,
-			client: p.client_name,
-			skills: p.skills ? (p.skills as string).split('|') : [],
-			area: p.category_name,
-			budget: budget(p.budget_min, p.budget_max),
-			deadline: date(p.deadline),
-			proposals: p.proposals
-		}))
+		projects: projects.map(projectCard)
 	};
 };

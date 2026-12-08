@@ -4,7 +4,7 @@
 	import Status from '#lib/components/Status.svelte';
 	import type { PageProps } from './$types';
 
-	let { data, form }: PageProps = $props();
+	let { data }: PageProps = $props();
 	const p = $derived(data.project);
 	const canApply = $derived(data.user?.role === 'freelancer' && p.status === 'Open');
 </script>

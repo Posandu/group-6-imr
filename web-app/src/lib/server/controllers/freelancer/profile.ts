@@ -34,7 +34,6 @@ export const listServices = (freelancerId: number) =>
 		{ freelancerId }
 	);
 
-// skills the freelancer doesn't have yet, for the add dropdown
 export const listOtherSkills = (freelancerId: number) =>
 	query<{ skill_id: number; skill_name: string }>(
 		`

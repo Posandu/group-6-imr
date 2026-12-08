@@ -12,7 +12,6 @@ export const listFreelancerProposals = (freelancerId: number) =>
 		{ freelancerId }
 	);
 
-// only pending proposals can be withdrawn
 export const withdrawProposal = (proposalId: number, freelancerId: number) =>
 	query(
 		`

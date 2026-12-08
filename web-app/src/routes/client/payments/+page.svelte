@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { paymentMethods } from '#lib/constants.ts';
 	import Wallet from '@lucide/svelte/icons/wallet';
 	import Empty from '#lib/components/Empty.svelte';
 	import { enhance } from '$app/forms';
@@ -6,7 +7,7 @@
 	import { money } from '#lib/format.ts';
 	import type { PageProps } from './$types';
 
-	let { data, form }: PageProps = $props();
+	let { data }: PageProps = $props();
 </script>
 
 <div class="page-header">
@@ -62,7 +63,7 @@
 
 			<label class="label" for="method">Method</label>
 			<select id="method" name="method" class="select">
-				{#each ['Card', 'Bank Transfer', 'PayPal', 'Wallet'] as m (m)}
+				{#each paymentMethods as m (m)}
 					<option>{m}</option>
 				{/each}
 			</select>

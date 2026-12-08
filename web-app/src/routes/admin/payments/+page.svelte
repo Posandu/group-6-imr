@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { paymentStatuses } from '#lib/constants.ts';
 	import Wallet from '@lucide/svelte/icons/wallet';
 	import Empty from '#lib/components/Empty.svelte';
 	import { enhance } from '$app/forms';
@@ -37,7 +38,7 @@
 			/>
 			<select name="status" class="select w-40" value={data.status} aria-label="Status">
 				<option value="">Any status</option>
-				{#each ['Pending', 'Completed', 'Failed', 'Refunded'] as st (st)}
+				{#each paymentStatuses as st (st)}
 					<option>{st}</option>
 				{/each}
 			</select>
@@ -66,10 +67,7 @@
 								value={p.status}
 								onchange={(e) => e.currentTarget.form?.requestSubmit()}
 							>
-								<option>Pending</option>
-								<option>Completed</option>
-								<option>Failed</option>
-								<option>Refunded</option>
+								{#each paymentStatuses as st (st)}<option>{st}</option>{/each}
 							</select>
 						</form>
 					</td>

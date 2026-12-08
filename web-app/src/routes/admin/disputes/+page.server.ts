@@ -1,3 +1,5 @@
+import { disputeActions } from '#lib/constants.ts';
+import { fail } from '@sveltejs/kit';
 import { date } from '#lib/format.ts';
 import { listDisputes, setDisputeStatus } from '#lib/server/controllers/admin/disputes.ts';
 import type { Actions, PageServerLoad } from './$types';
@@ -19,18 +21,12 @@ export const load: PageServerLoad = async () => {
 	};
 };
 
-const act =
-	(status: 'Under Review' | 'Resolved' | 'Rejected') =>
-	async ({ request, locals }: { request: Request; locals: App.Locals }) => {
-		const form = await request.formData();
-		await setDisputeStatus(Number(form.get('id')), locals.user!.id, status);
-		return {
-			toast: status === 'Under Review' ? 'Dispute under review' : `Dispute ${status.toLowerCase()}`
-		};
-	};
-
 export const actions: Actions = {
-	review: act('Under Review'),
-	resolve: act('Resolved'),
-	reject: act('Rejected')
+	setStatus: async ({ request, locals }) => {
+		const form = await request.formData();
+		const status = String(form.get('status'));
+		if (!disputeActions.includes(status)) return fail(400);
+		await setDisputeStatus(Number(form.get('id')), locals.user!.id, status);
+		return { toast: `Dispute marked ${status.toLowerCase()}` };
+	}
 };

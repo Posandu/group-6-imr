@@ -1,7 +1,6 @@
 <script lang="ts">
 	import Star from '@lucide/svelte/icons/star';
 
-	// value like '4.5'; stars=true draws five stars instead of one star and the number
 	let {
 		value,
 		stars = false,

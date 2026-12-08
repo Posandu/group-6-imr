@@ -2,7 +2,7 @@ import { error } from '@sveltejs/kit';
 import { date, money, rating } from '#lib/format.ts';
 import { getPublicFreelancer, listReviewsFor } from '#lib/server/controllers/freelancers.ts';
 import { listFreelancerSkills, listServices } from '#lib/server/controllers/freelancer/profile.ts';
-import { reviewRows } from '#lib/server/review-rows.ts';
+import { reviewRows } from '#lib/server/reviews.ts';
 import type { PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ params }) => {

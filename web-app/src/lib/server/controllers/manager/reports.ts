@@ -26,6 +26,16 @@ export const revenueReport = (start: Date, end: Date) =>
 		end_date: end
 	});
 
+export const projectsPerMonth = (start: Date, end: Date) =>
+	query<{ year: number; month: number; n: number }>(
+		`
+		SELECT YEAR(posted_at) AS year, MONTH(posted_at) AS month, COUNT(*) AS n
+		FROM PROJECT
+		WHERE posted_at >= @start AND posted_at < DATEADD(day, 1, @end)
+		GROUP BY YEAR(posted_at), MONTH(posted_at)`,
+		{ start, end }
+	);
+
 export const projectsByStatus = () =>
 	query<{ label: string; n: number }>(`
 		SELECT project_status AS label, COUNT(*) AS n

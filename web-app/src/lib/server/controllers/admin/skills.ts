@@ -24,7 +24,6 @@ export const addSkill = (name: string, categoryId: number) =>
 export const renameSkill = (skillId: number, name: string) =>
 	query(`UPDATE AI_SKILL SET skill_name = @name WHERE skill_id = @skillId`, { skillId, name });
 
-// fails with 547 while freelancers or projects still use it
 export const deleteSkill = (skillId: number) =>
 	query(`DELETE FROM AI_SKILL WHERE skill_id = @skillId`, { skillId });
 
@@ -40,6 +39,5 @@ export const renameCategory = (categoryId: number, name: string) =>
 		name
 	});
 
-// fails with 547 while skills, services or projects use it
 export const deleteCategory = (categoryId: number) =>
 	query(`DELETE FROM AI_CATEGORY WHERE category_id = @categoryId`, { categoryId });

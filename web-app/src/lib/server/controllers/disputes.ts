@@ -11,8 +11,7 @@ export const listAssignmentDisputes = (assignmentId: number) =>
 		{ assignmentId }
 	);
 
-// only the client or freelancer on the assignment can raise one,
-// and not while another dispute on it is still open
+// one open dispute per assignment at a time
 export async function raiseDispute(assignmentId: number, userId: number, reason: string) {
 	const [row] = await query<{ saved: number }>(
 		`

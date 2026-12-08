@@ -11,7 +11,7 @@
 	import Tracker from '#lib/components/Tracker.svelte';
 	import type { PageProps } from './$types';
 
-	let { data, form }: PageProps = $props();
+	let { data }: PageProps = $props();
 	const a = $derived(data.assignment);
 </script>
 
@@ -67,7 +67,7 @@
 			</dl>
 			{#if a.status === 'Active'}
 				<form method="POST" action="?/approve" class="panel-footer toolbar" use:enhance>
-					<span class="muted small flex-1">Happy with the delivered work?</span>
+					<span class="flex-1"></span>
 					<a href="/client/payments" class="btn">Make a payment</a>
 					<button
 						class="btn btn-primary"
@@ -144,7 +144,6 @@
 	<section class="panel mt-5">
 		<header class="panel-header">
 			<h2>Suggested freelancers</h2>
-			<p>matching the required skills</p>
 		</header>
 		<div class="panel-body grid gap-4 md:grid-cols-2 xl:grid-cols-3">
 			{#each data.suggested as f (f.id)}

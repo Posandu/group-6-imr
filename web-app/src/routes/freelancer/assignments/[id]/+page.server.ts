@@ -6,7 +6,7 @@ import {
 	listAssignmentPayments
 } from '#lib/server/controllers/freelancer/assignments.ts';
 import { listAssignmentDisputes } from '#lib/server/controllers/disputes.ts';
-import { disputeAction, disputeRows } from '#lib/server/dispute-action.ts';
+import { disputeAction, disputeRows } from '#lib/server/disputes.ts';
 import type { Actions, PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ params, locals }) => {

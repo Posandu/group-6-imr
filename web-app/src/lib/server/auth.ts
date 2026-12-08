@@ -5,7 +5,7 @@ import type { Role } from '#lib/roles.ts';
 
 export type User = { id: number; name: string; role: Role };
 
-// cookie is base64url(json).signature, so it can't be edited to become someone else
+// signed so the cookie can't be edited
 const sign = (data: string) =>
 	createHmac('sha256', SESSION_SECRET).update(data).digest('base64url');
 

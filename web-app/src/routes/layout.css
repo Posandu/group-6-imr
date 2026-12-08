@@ -203,8 +203,16 @@
 			border-bottom: 1px solid var(--line);
 		}
 
+		.container-page {
+			max-width: 1200px;
+			margin-inline: auto;
+			padding-inline: 20px;
+			@media (min-width: 840px) {
+				padding-inline: 48px;
+			}
+		}
 		.page {
-			max-width: 1600px;
+			max-width: 1200px;
 			margin-inline: auto;
 			padding: 32px 20px 80px;
 

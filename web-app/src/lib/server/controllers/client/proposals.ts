@@ -24,7 +24,6 @@ export const listProposals = (projectId: number) =>
 		{ projectId }
 	);
 
-// completed assignment on this project the client hasn't reviewed yet
 export async function assignmentToReview(projectId: number, clientId: number) {
 	const [row] = await query<{ assignment_id: number }>(
 		`
@@ -51,8 +50,7 @@ export const suggestedFreelancers = (projectId: number) =>
 		skills_matched: number;
 	}>('sp_FindFreelancersBySkills', { project_id: projectId });
 
-// trg_Assignment_AfterInsert then accepts this proposal, rejects the rest
-// and moves the project to In Progress
+// trg_Assignment_AfterInsert accepts it, rejects the rest, starts the project
 export async function hireProposal(proposalId: number, clientId: number) {
 	const [row] = await query<{ n: number }>(
 		`
@@ -88,7 +86,7 @@ export async function getProjectAssignment(projectId: number) {
 	return row;
 }
 
-// client signs off the work. trg_Assignment_AfterUpdate then completes the project
+// trg_Assignment_AfterUpdate completes the project
 export const approveAssignment = (assignmentId: number, clientId: number) =>
 	query(
 		`
@@ -104,7 +102,6 @@ export const approveAssignment = (assignmentId: number, clientId: number) =>
 		{ assignmentId, clientId }
 	);
 
-// only open projects (nobody hired yet) can be cancelled, pending proposals get rejected
 export const cancelProject = (projectId: number, clientId: number) =>
 	query(
 		`

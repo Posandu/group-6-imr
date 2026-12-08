@@ -1,11 +1,11 @@
 <script lang="ts">
+	import { skillLevels } from '#lib/constants.ts';
 	import { enhance } from '$app/forms';
 	import type { PageProps } from './$types';
 
-	let { data, form }: PageProps = $props();
+	let { data }: PageProps = $props();
 	const sv = $derived(data.service);
 
-	// skills grouped by AI area
 	const groups = $derived(
 		Object.entries(
 			Object.groupBy(data.skills, (s) => s.category_name) as Record<string, typeof data.skills>
@@ -30,7 +30,6 @@
 
 <form method="POST" class="panel" use:enhance>
 	{#if sv}<input type="hidden" name="service" value={sv.id} />{/if}
-	<header class="panel-header"><h2>Project details</h2></header>
 	<fieldset class="panel-body fieldset">
 		<div class="field-grid">
 			<div class="span-2">
@@ -93,7 +92,7 @@
 									<span>{s.skill_name}</span>
 									<select name="skill_{s.skill_id}" class="select w-36 select-sm" value={s.level}>
 										<option value="">Not needed</option>
-										{#each data.levels as l (l)}
+										{#each skillLevels as l (l)}
 											<option>{l}</option>
 										{/each}
 									</select>

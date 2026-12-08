@@ -1,7 +1,8 @@
+import { skillLevels } from '#lib/constants.ts';
 import { fail } from '@sveltejs/kit';
 import { money, rating } from '#lib/format.ts';
 import { getPublicFreelancer, listReviewsFor } from '#lib/server/controllers/freelancers.ts';
-import { reviewRows } from '#lib/server/review-rows.ts';
+import { reviewRows } from '#lib/server/reviews.ts';
 import { setUser } from '#lib/server/auth.ts';
 import { listCategories } from '#lib/server/controllers/categories.ts';
 import {
@@ -16,8 +17,6 @@ import {
 	saveFreelancerProfile
 } from '#lib/server/controllers/freelancer/profile.ts';
 import type { Actions, PageServerLoad } from './$types';
-
-const levels = ['Beginner', 'Intermediate', 'Advanced', 'Expert'];
 
 export const load: PageServerLoad = async ({ locals }) => {
 	const id = locals.user!.id;
@@ -38,7 +37,6 @@ export const load: PageServerLoad = async ({ locals }) => {
 		skills: skills.map((s) => ({ id: s.skill_id, name: s.skill_name, level: s.proficiency_level })),
 		otherSkills,
 		categories,
-		levels,
 		services: services.map((s) => ({
 			id: s.service_id,
 			title: s.service_title,
@@ -72,7 +70,7 @@ export const actions: Actions = {
 	addSkill: async ({ request, locals }) => {
 		const form = await request.formData();
 		const level = String(form.get('level'));
-		if (!levels.includes(level)) return fail(400, { message: 'Pick a level' });
+		if (!skillLevels.includes(level)) return fail(400, { message: 'Pick a level' });
 		await addFreelancerSkill(locals.user!.id, Number(form.get('skill')), level);
 		return { toast: 'Skill added' };
 	},

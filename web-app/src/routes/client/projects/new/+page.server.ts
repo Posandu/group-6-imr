@@ -1,11 +1,10 @@
+import { skillLevels } from '#lib/constants.ts';
 import { fail, redirect } from '@sveltejs/kit';
 import { money } from '#lib/format.ts';
 import { listCategories } from '#lib/server/controllers/categories.ts';
 import { listSkills, registerProject } from '#lib/server/controllers/client/projects.ts';
 import { getService, serviceSkills } from '#lib/server/controllers/services.ts';
 import type { Actions, PageServerLoad } from './$types';
-
-const levels = ['Beginner', 'Intermediate', 'Advanced', 'Expert'];
 
 export const load: PageServerLoad = async ({ url }) => {
 	const serviceId = Number(url.searchParams.get('service')) || 0;
@@ -16,14 +15,12 @@ export const load: PageServerLoad = async ({ url }) => {
 		serviceId ? serviceSkills(serviceId) : []
 	]);
 
-	// requesting a service pre-fills the form from it
 	const deadline = service
 		? new Date(Date.now() + (service.delivery_days + 7) * 86400000).toISOString().slice(0, 10)
 		: '';
 
 	return {
 		categories,
-		levels,
 		skills: skills.map((s) => ({
 			...s,
 			level: picked.find((p) => p.skill_id === s.skill_id) ? 'Intermediate' : ''
@@ -53,7 +50,7 @@ export const actions: Actions = {
 
 		// each skill has its own select named skill_<id>, empty = not needed
 		const skills = [...form.entries()]
-			.filter(([k, v]) => k.startsWith('skill_') && levels.includes(String(v)))
+			.filter(([k, v]) => k.startsWith('skill_') && skillLevels.includes(String(v)))
 			.map(([k, v]) => ({ id: Number(k.slice(6)), level: String(v) }));
 
 		if (!title || !description)

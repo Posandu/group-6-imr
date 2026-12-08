@@ -4,14 +4,14 @@
 	import { enhance } from '$app/forms';
 	import type { PageProps } from './$types';
 
-	let { data, form }: PageProps = $props();
+	let { data }: PageProps = $props();
 </script>
 
 <div class="page-header">
 	<h1>Skills and categories</h1>
 </div>
 
-<div class="split">
+<div class="vstack">
 	<section class="panel">
 		<header class="panel-header">
 			<h2>AI skills</h2>
@@ -55,7 +55,7 @@
 			</tbody>
 		</table>
 		<form method="POST" action="?/addSkill" class="panel-footer toolbar" use:enhance>
-			<input name="name" class="input flex-1" placeholder="New skill" required />
+			<input name="name" class="input w-72" placeholder="New skill" required />
 			<select name="category" class="select w-48" required>
 				{#each data.categories as c (c.category_id)}
 					<option value={c.category_id}>{c.category_name}</option>
@@ -105,7 +105,7 @@
 			</tbody>
 		</table>
 		<form method="POST" action="?/addCategory" class="panel-footer toolbar" use:enhance>
-			<input name="name" class="input flex-1" placeholder="New category" required />
+			<input name="name" class="input w-72" placeholder="New category" required />
 			<button class="btn">Add</button>
 		</form>
 	</section>

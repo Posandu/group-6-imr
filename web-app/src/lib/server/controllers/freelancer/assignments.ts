@@ -1,7 +1,6 @@
 import { query } from '../../db.ts';
 
-// paid = agreed minus what fn_OutstandingAmount says is still owed,
-// due falls back to the project deadline when the assignment has no end date
+// fn_OutstandingAmount gives what's still owed
 const ASSIGNMENTS = `
 	SELECT a.assignment_id, pr.title AS project_title,
 	       ISNULL(c.organization_name, c.display_name) AS client_name,

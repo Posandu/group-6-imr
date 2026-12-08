@@ -13,7 +13,7 @@
 		note?: string;
 	};
 	let { f }: { f: Freelancer } = $props();
-	const shown = $derived(f.skills?.slice(0, 5) ?? []);
+	const shown = $derived(f.skills?.slice(0, 3) ?? []);
 </script>
 
 <article class="card bg-base-100 transition-shadow card-border hover:shadow-md">

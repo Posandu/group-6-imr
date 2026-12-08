@@ -6,7 +6,6 @@ export const listStatuses = () =>
 		`SELECT DISTINCT project_status FROM PROJECT ORDER BY project_status`
 	);
 
-// filtered by status and title/client, 20 per page
 export const listProjects = (status: string, search: string, page: number) =>
 	query(
 		`
@@ -24,7 +23,6 @@ export const listProjects = (status: string, search: string, page: number) =>
 		{ status, search, page }
 	);
 
-// proposals on the same set of projects
 export const listProposals = (status: string, search: string, page: number) =>
 	query(
 		`

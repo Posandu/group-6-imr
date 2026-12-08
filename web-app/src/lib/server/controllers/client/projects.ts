@@ -18,7 +18,7 @@ export const listSkills = () =>
 		JOIN AI_CATEGORY c ON c.category_id = s.category_id
 		ORDER BY c.category_name, s.skill_name`);
 
-// sp_RegisterProject adds the project and its skills (with levels) in one transaction
+// sp_RegisterProject adds the project and its skills in one transaction
 export async function registerProject(p: {
 	clientId: number;
 	categoryId: number;

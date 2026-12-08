@@ -29,10 +29,8 @@ export const listClientPayments = (clientId: number) =>
 		{ clientId }
 	);
 
-// trg_Payment_InsteadOfInsert adds the 10% fee (fn_PlatformFee) or skips the
-// payment if it's more than what's owed. trg_CompleteAssignment completes the
-// assignment once it's fully paid, then trg_Assignment_AfterUpdate completes the
-// project. Returns false if the payment was skipped.
+// trg_Payment_InsteadOfInsert adds the fee (fn_PlatformFee) and skips overpayments,
+// trg_CompleteAssignment and trg_Assignment_AfterUpdate complete the work once paid
 export async function makePayment(
 	assignmentId: number,
 	clientId: number,

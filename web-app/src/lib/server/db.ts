@@ -23,7 +23,6 @@ async function request(params: Params = {}) {
 	return req;
 }
 
-// raw sql with @named params, returns the rows
 export async function query<T = Row>(text: string, params?: Params): Promise<T[]> {
 	return (await (await request(params)).query<T>(text)).recordset;
 }

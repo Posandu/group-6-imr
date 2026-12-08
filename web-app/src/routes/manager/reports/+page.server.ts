@@ -1,8 +1,9 @@
-import { money } from '#lib/format.ts';
+import { money, plural, rating } from '#lib/format.ts';
 import {
 	platformStats,
 	projectsByCategory,
 	projectsByStatus,
+	projectsPerMonth,
 	revenueReport,
 	serviceReport,
 	topClients,
@@ -10,18 +11,16 @@ import {
 } from '#lib/server/controllers/manager/reports.ts';
 import type { PageServerLoad } from './$types';
 
-type Row = { label: string; value: string; share: number; rating: string | null };
-
-const ranked = <T extends { label: string; n: number }>(
-	rows: T[],
-	format: (row: T) => string
-): Row[] => {
+const ranked = (
+	rows: { label: string; n: number; avg_rating?: number | null }[],
+	format: (n: number) => string
+) => {
 	const max = Math.max(...rows.map((r) => r.n), 1);
 	return rows.map((r) => ({
 		label: r.label,
-		value: format(r),
+		value: format(r.n),
 		share: r.n / max,
-		rating: 'avg_rating' in r && r.avg_rating != null ? Number(r.avg_rating).toFixed(1) : null
+		rating: rating(r.avg_rating ?? null)
 	}));
 };
 
@@ -36,8 +35,9 @@ export const load: PageServerLoad = async () => {
 	);
 	const end = new Date(Date.UTC(last.getUTCFullYear(), last.getUTCMonth() + 1, 0));
 
-	const [report, byStatus, byCategory, freelancers, clients, services] = await Promise.all([
+	const [report, posted, byStatus, byCategory, freelancers, clients, services] = await Promise.all([
 		revenueReport(months[0], end),
+		projectsPerMonth(months[0], end),
 		projectsByStatus(),
 		projectsByCategory(),
 		topFreelancers(),
@@ -51,6 +51,12 @@ export const load: PageServerLoad = async () => {
 			.reduce((s, r) => s + r.platform_revenue, 0);
 	const fees = months.map(feeFor);
 	const maxFee = Math.max(...fees, 1);
+	const counts = months.map(
+		(m) =>
+			posted.find((r) => r.year === m.getUTCFullYear() && r.month === m.getUTCMonth() + 1)?.n ?? 0
+	);
+	const maxCount = Math.max(...counts, 1);
+	const label = (m: Date) => m.toLocaleDateString('en-GB', { month: 'short', timeZone: 'UTC' });
 
 	return {
 		stats: {
@@ -63,16 +69,22 @@ export const load: PageServerLoad = async () => {
 			clients: stats.clients,
 			countries: stats.countries
 		},
+		projectsTrend: months.map((m, i) => ({
+			label: label(m),
+			value: String(counts[i]),
+			share: counts[i] / maxCount,
+			current: i === months.length - 1
+		})),
 		revenue: months.map((m, i) => ({
-			label: m.toLocaleDateString('en-GB', { month: 'short', timeZone: 'UTC' }),
+			label: label(m),
 			value: money(fees[i]),
 			share: fees[i] / maxFee,
 			current: i === months.length - 1
 		})),
-		byStatus: ranked(byStatus, (r) => String(r.n)),
-		topFreelancers: ranked(freelancers, (r) => money(r.n)),
-		popularAreas: ranked(byCategory, (r) => `${r.n} project${r.n === 1 ? '' : 's'}`),
-		topClients: ranked(clients, (r) => money(r.n)),
+		byStatus: ranked(byStatus, String),
+		topFreelancers: ranked(freelancers, money),
+		popularAreas: ranked(byCategory, (n) => plural(n, 'project')),
+		topClients: ranked(clients, money),
 		services: services.map((s) => ({
 			id: s.service_id,
 			title: s.service_title,

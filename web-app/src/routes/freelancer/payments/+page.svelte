@@ -15,20 +15,14 @@
 	<div class="stat">
 		<div class="stat-title">Received</div>
 		<div class="stat-value">{data.received}</div>
-		<div class="stat-desc">Completed payments</div>
 	</div>
 	<div class="stat">
 		<div class="stat-title">Pending</div>
 		<div class="stat-value">{data.pending}</div>
-		<div class="stat-desc">Pending or on hold</div>
 	</div>
 </div>
 
 <section class="panel">
-	<header class="panel-header">
-		<h2>History</h2>
-		<div class="actions"><span class="count">{data.payments.length}</span></div>
-	</header>
 	<table class="table">
 		<thead>
 			<tr><th>Project</th><th>Date</th><th class="num">You receive</th><th>Status</th></tr>

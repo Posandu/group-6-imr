@@ -1,7 +1,7 @@
 import { error, fail, type RequestEvent } from '@sveltejs/kit';
+import { date } from '#lib/format.ts';
 import { addReview, getReviewTarget } from './controllers/reviews.ts';
 
-// shared by the client and freelancer review pages
 export async function loadReview({ params, locals }: RequestEvent) {
 	const target = await getReviewTarget(Number(params.assignmentId), locals.user!.id);
 	if (!target) error(404, 'Nothing to review here');
@@ -25,3 +25,13 @@ export async function submitReview({ request, params, locals }: RequestEvent) {
 	await addReview(assignmentId, locals.user!.id, rating, String(form.get('comment') ?? '').trim());
 	return { toast: 'Thanks for the review' };
 }
+
+export const reviewRows = (rows: Record<string, any>[]) =>
+	rows.map((r) => ({
+		id: r.review_id as number,
+		rating: r.rating as number,
+		comment: r.comment as string | null,
+		reviewer: r.reviewer_name as string,
+		project: r.project_title as string,
+		date: date(r.review_date)
+	}));

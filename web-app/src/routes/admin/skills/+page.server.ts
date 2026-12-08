@@ -17,7 +17,6 @@ export const load: PageServerLoad = async () => {
 	return { categories, skills };
 };
 
-// turns duplicate / still-in-use errors into a message
 async function save(run: () => Promise<unknown>, inUse: string, done: string) {
 	try {
 		await run();

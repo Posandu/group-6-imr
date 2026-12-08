@@ -1,5 +1,4 @@
 <script lang="ts">
-	// days until end_date, only shown on active work
 	let { days, status }: { days: number | null; status: string } = $props();
 </script>
 

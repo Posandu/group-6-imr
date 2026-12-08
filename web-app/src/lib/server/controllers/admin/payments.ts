@@ -23,7 +23,6 @@ type PaymentRow = {
 	total: number;
 };
 
-// search matches project, client or freelancer, 20 per page
 export const listPayments = (search: string, status: string, page: number) =>
 	query<PaymentRow>(
 		`

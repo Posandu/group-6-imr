@@ -10,7 +10,6 @@ const SERVICES = `
 	JOIN [USER] u      ON u.user_id = s.freelancer_id
 	WHERE s.is_active = 1 AND u.account_status = 'Active'`;
 
-// active services from active freelancers, filtered by category and title
 export const listServices = (categoryId: number, search: string) =>
 	query(
 		`${SERVICES}
@@ -26,7 +25,6 @@ export async function getService(serviceId: number) {
 	return row;
 }
 
-// the freelancer's skills in this service's category, to pre-tick on the request form
 export const serviceSkills = (serviceId: number) =>
 	query<{ skill_id: number; proficiency_level: string }>(
 		`

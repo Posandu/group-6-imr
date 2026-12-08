@@ -10,7 +10,6 @@ export const projectSorts = {
 };
 export type ProjectSort = keyof typeof projectSorts;
 
-// public list of open projects, filtered by category and skill name
 export const listOpenProjects = (categoryId: number, skill: string, sort: ProjectSort) =>
 	query(
 		`
@@ -73,7 +72,7 @@ export async function hasApplied(projectId: number, freelancerId: number) {
 	return row.n > 0;
 }
 
-// only open projects take proposals, UQ_PROPOSAL_project_freelancer stops duplicates
+// UQ_PROPOSAL_project_freelancer stops duplicates
 export const submitProposal = (
 	projectId: number,
 	freelancerId: number,

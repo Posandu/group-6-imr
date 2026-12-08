@@ -2,18 +2,17 @@
 	import { enhance } from '$app/forms';
 	import type { PageProps } from './$types';
 
-	let { data, form }: PageProps = $props();
+	let { data }: PageProps = $props();
 </script>
 
 <div class="page-header">
 	<h1>Profile</h1>
+	{#if data.profile?.client_type}<span class="badge badge-ghost">
+			{data.profile.client_type}
+		</span>{/if}
 </div>
 
 <form method="POST" class="panel" use:enhance>
-	<header class="panel-header">
-		<h2>Organization</h2>
-		<div class="actions"><span class="count">{data.profile?.client_type}</span></div>
-	</header>
 	<fieldset class="panel-body fieldset">
 		<div class="field-grid">
 			<div>

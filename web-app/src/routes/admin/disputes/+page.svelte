@@ -31,20 +31,22 @@
 					</td>
 					<td class="num">
 						{#if x.status === 'Open' || x.status === 'Under Review'}
-							<form method="POST" class="flex justify-end gap-1" use:enhance>
+							<form method="POST" action="?/setStatus" class="flex justify-end gap-1" use:enhance>
 								<input type="hidden" name="id" value={x.id} />
 								{#if x.status === 'Open'}
-									<button formaction="?/review" class="btn btn-sm">Review</button>
+									<button name="status" value="Under Review" class="btn btn-sm">Review</button>
 								{/if}
 								<button
-									formaction="?/resolve"
+									name="status"
+									value="Resolved"
 									class="btn btn-primary btn-sm"
 									onclick={(e) => !confirm('Mark this dispute as resolved?') && e.preventDefault()}
 								>
 									Resolve
 								</button>
 								<button
-									formaction="?/reject"
+									name="status"
+									value="Rejected"
 									class="btn btn-ghost text-error btn-sm"
 									onclick={(e) => !confirm('Reject this dispute?') && e.preventDefault()}
 								>

@@ -12,7 +12,6 @@
 
 <div class="grid items-start gap-5 lg:grid-cols-2">
 	<form method="POST" class="panel" use:enhance>
-		<header class="panel-header"><h2>Your account</h2></header>
 		<fieldset class="panel-body fieldset">
 			<label class="label" for="email">Email</label>
 			<input id="email" name="email" type="email" class="input" required />
@@ -41,7 +40,6 @@
 	<form method="POST" class="panel" use:enhance>
 		<header class="panel-header">
 			<h2>Demo accounts</h2>
-			<div class="actions"><span class="count">{data.accounts.length}</span></div>
 		</header>
 		<table class="table">
 			<tbody>

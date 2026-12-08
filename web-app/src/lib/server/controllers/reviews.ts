@@ -1,6 +1,5 @@
 import { query } from '../db.ts';
 
-// completed assignment the user worked on, plus who they'd be reviewing
 export async function getReviewTarget(assignmentId: number, userId: number) {
 	const [row] = await query<{ project_title: string; reviewee_name: string; reviewed: number }>(
 		`

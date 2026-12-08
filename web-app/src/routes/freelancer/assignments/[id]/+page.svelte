@@ -7,13 +7,16 @@
 	import Tracker from '#lib/components/Tracker.svelte';
 	import type { PageProps } from './$types';
 
-	let { data, form }: PageProps = $props();
+	let { data }: PageProps = $props();
 	const a = $derived(data.assignment);
 </script>
 
 <div class="page-header">
 	<h1>{a.project}</h1>
 	<Status value={a.status} />
+	{#if a.status === 'Completed' && !data.reviewed}
+		<a href="/freelancer/reviews/{data.id}" class="btn ml-auto btn-primary">Review the client</a>
+	{/if}
 </div>
 
 <section class="panel mb-5">
@@ -65,24 +68,5 @@
 		</table>
 	</section>
 
-	{#if a.status === 'Active'}
-		<section class="panel">
-			<header class="panel-header"><h2>In progress</h2></header>
-			<p class="panel-body muted">
-				Once you've delivered the work, {a.client} approves it and the assignment is completed.
-			</p>
-		</section>
-	{:else if a.status === 'Completed' && !data.reviewed}
-		<section class="panel">
-			<header class="panel-header"><h2>Finished</h2></header>
-			<div class="panel-body">
-				<p class="muted mb-4">Tell others what it was like to work with {a.client}.</p>
-				<a href="/freelancer/reviews/{data.id}" class="btn btn-primary">Review the client</a>
-			</div>
-		</section>
-	{/if}
-</div>
-
-<div class="mt-5">
 	<DisputePanel disputes={data.disputes} />
 </div>

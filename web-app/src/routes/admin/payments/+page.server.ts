@@ -1,3 +1,4 @@
+import { paymentStatuses } from '#lib/constants.ts';
 import { fail } from '@sveltejs/kit';
 import { date, money } from '#lib/format.ts';
 import {
@@ -39,7 +40,7 @@ export const actions: Actions = {
 	setStatus: async ({ request }) => {
 		const form = await request.formData();
 		const status = String(form.get('status'));
-		if (!['Pending', 'Completed', 'Failed', 'Refunded'].includes(status)) return fail(400);
+		if (!paymentStatuses.includes(status)) return fail(400);
 		await setPaymentStatus(Number(form.get('id')), status);
 		return { toast: `Payment marked ${status.toLowerCase()}` };
 	}

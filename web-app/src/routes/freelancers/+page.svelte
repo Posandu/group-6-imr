@@ -31,7 +31,7 @@
 					title="No freelancers match"
 					text="Try another skill, or clear the filter."
 					icon={Users}
-					href="/client/freelancers"
+					href="/freelancers"
 					action="Clear filter"
 				/>
 			</div>

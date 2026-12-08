@@ -1,4 +1,4 @@
-import { loadReview, submitReview } from '#lib/server/review-page.ts';
+import { loadReview, submitReview } from '#lib/server/reviews.ts';
 import type { Actions, PageServerLoad } from './$types';
 
 export const load: PageServerLoad = loadReview;

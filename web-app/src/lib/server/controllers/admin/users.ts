@@ -1,7 +1,6 @@
 import { query } from '../../db.ts';
 import { PAGE_SIZE } from '../../paging.ts';
 
-// filtered by role and name/email, 20 per page
 export const listUsers = (role: string, search: string, page: number) =>
 	query(
 		`
@@ -25,7 +24,6 @@ export const listUsers = (role: string, search: string, page: number) =>
 export const setUserStatus = (userId: number, status: 'Active' | 'Suspended') =>
 	query(`UPDATE [USER] SET account_status = @status WHERE user_id = @userId`, { userId, status });
 
-// subtype rows go with it (ON DELETE CASCADE). Fails with error 547 if the
-// user already has projects, proposals, payments etc.
+// fails with 547 if the user has any activity
 export const deleteUser = (userId: number) =>
 	query(`DELETE FROM [USER] WHERE user_id = @userId`, { userId });

@@ -17,13 +17,8 @@ export const listDisputes = () =>
 		LEFT JOIN [USER] hb  ON hb.user_id = d.handled_by
 		ORDER BY d.created_at DESC`);
 
-// moving to Resolved or Rejected makes trg_DisputeResolved fill in resolved_at.
-// the admin who acts on it becomes the handler if nobody was assigned
-export const setDisputeStatus = (
-	disputeId: number,
-	staffId: number,
-	status: 'Under Review' | 'Resolved' | 'Rejected'
-) =>
+// trg_DisputeResolved sets resolved_at
+export const setDisputeStatus = (disputeId: number, staffId: number, status: string) =>
 	query(
 		`
 		UPDATE DISPUTE

@@ -1,5 +1,4 @@
 <script lang="ts">
-	// project tracking: Hired -> In progress -> Paid in full -> Completed -> Reviewed
 	let {
 		status,
 		paidPercent,
@@ -18,7 +17,6 @@
 		{ label: 'Completed', on: done },
 		{ label: 'Reviewed', on: done && reviewed }
 	]);
-	// the first step that isn't done yet is where the project is now
 	const current = $derived(steps.findIndex((s) => !s.on));
 </script>
 

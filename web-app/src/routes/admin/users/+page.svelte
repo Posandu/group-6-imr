@@ -7,7 +7,7 @@
 	import Status from '#lib/components/Status.svelte';
 	import type { PageProps } from './$types';
 
-	let { data, form }: PageProps = $props();
+	let { data }: PageProps = $props();
 </script>
 
 <div class="page-header">

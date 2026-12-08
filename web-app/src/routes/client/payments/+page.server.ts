@@ -1,3 +1,4 @@
+import { paymentMethods } from '#lib/constants.ts';
 import { fail } from '@sveltejs/kit';
 import { date, money } from '#lib/format.ts';
 import {
@@ -38,6 +39,7 @@ export const actions: Actions = {
 		const amount = Number(form.get('amount'));
 		const method = String(form.get('method'));
 		if (!(amount > 0)) return fail(400, { message: 'Enter an amount' });
+		if (!paymentMethods.includes(method)) return fail(400, { message: 'Pick a payment method' });
 
 		const saved = await makePayment(
 			Number(form.get('assignment')),

@@ -38,7 +38,6 @@ export const listServiceRequests = (freelancerId: number) =>
 		{ freelancerId }
 	);
 
-
 export async function answerServiceRequest(
 	projectId: number,
 	freelancerId: number,

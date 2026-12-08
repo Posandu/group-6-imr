@@ -1,5 +1,5 @@
 import { redirect } from '@sveltejs/kit';
-import { money, plural, rating } from '#lib/format.ts';
+import { money, rating } from '#lib/format.ts';
 import { freelancerCard, projectCard } from '#lib/server/cards.ts';
 import { homes } from '#lib/roles.ts';
 import {
@@ -33,7 +33,7 @@ export const load: PageServerLoad = async ({ locals }) => {
 			description: s.description,
 			category: s.category_name,
 			price: money(s.base_price),
-			days: plural(s.delivery_days, 'day'),
+			days: s.delivery_days,
 			freelancerId: s.freelancer_id,
 			freelancer: s.freelancer_name,
 			rating: rating(s.avg_rating)

@@ -115,7 +115,7 @@
 				<div class="card-body gap-3">
 					<div class="flex items-center gap-3">
 						<div class="avatar avatar-placeholder">
-							<div class="w-10 rounded-full bg-primary/10 text-primary">
+							<div class="w-10 rounded-full bg-base-300 text-base-content">
 								<span class="text-sm font-medium">{initials(p.freelancer)}</span>
 							</div>
 						</div>

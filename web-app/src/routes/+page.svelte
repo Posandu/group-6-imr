@@ -1,9 +1,10 @@
 <script lang="ts">
 	import Search from '@lucide/svelte/icons/search';
+	import ArrowRight from '@lucide/svelte/icons/arrow-right';
 	import Empty from '#lib/components/Empty.svelte';
 	import FreelancerCard from '#lib/components/FreelancerCard.svelte';
 	import ProjectCard from '#lib/components/ProjectCard.svelte';
-	import Rating from '#lib/components/Rating.svelte';
+	import ServiceCard from '#lib/components/ServiceCard.svelte';
 	import { plural } from '#lib/format.ts';
 	import type { PageProps } from './$types';
 
@@ -11,61 +12,71 @@
 	const s = $derived(data.stats);
 </script>
 
-{#snippet heading(title: string, href: string, label: string)}
-	<div class="mb-4 flex items-baseline justify-between">
-		<h2>{title}</h2>
-		<a {href} class="small link link-primary">{label}</a>
+{#snippet heading(title: string, href: string)}
+	<div class="mb-6 flex items-end justify-between gap-4">
+		<h2 class="text-2xl font-semibold tracking-tight">{title}</h2>
+		<a {href} class="btn btn-ghost btn-sm">See all <ArrowRight size={16} /></a>
 	</div>
 {/snippet}
 
-<section class="mx-auto max-w-3xl pt-8 pb-16 text-center">
-	<h1 class="mb-4 text-4xl font-medium tracking-tight sm:text-5xl">
-		Hire AI specialists for real projects
-	</h1>
-	<p class="muted mx-auto mb-8 max-w-xl text-lg">
-		Post a machine learning, NLP or computer vision project, compare proposals from vetted
-		freelancers, and pay as the work gets done.
-	</p>
+<section class="hero rounded-box bg-primary px-6 pt-16 pb-24 text-primary-content">
+	<div class="hero-content max-w-3xl flex-col p-0 text-center">
+		<h1 class="text-4xl font-semibold tracking-tight sm:text-5xl">
+			Hire AI specialists for real projects
+		</h1>
+		<p class="max-w-xl text-lg opacity-85">
+			Post a machine learning, NLP or computer vision project, compare proposals from vetted
+			freelancers, and pay as the work gets done.
+		</p>
 
-	<form action="/projects" class="join mx-auto mb-4 w-full max-w-xl">
-		<input
-			name="skill"
-			class="input join-item flex-1 input-lg"
-			placeholder="Search projects by skill, e.g. PyTorch"
-			aria-label="Search projects by skill"
-		/>
-		<button class="btn join-item btn-lg btn-primary"><Search size={18} />Search</button>
-	</form>
+		<form
+			action="/projects"
+			class="mt-4 flex w-full max-w-xl items-center rounded-full bg-base-100 py-2 pr-2 pl-6 text-base-content shadow-lg"
+		>
+			<input
+				name="skill"
+				class="min-w-0 flex-1 bg-transparent outline-none"
+				placeholder="Search projects by skill, e.g. PyTorch"
+				aria-label="Search projects by skill"
+			/>
+			<button class="btn btn-circle btn-primary" aria-label="Search"><Search size={18} /></button>
+		</form>
 
-	<div class="flex flex-wrap justify-center gap-2">
-		{#each data.categories as c (c.category_id)}
-			<a href="/projects?category={c.category_id}" class="btn btn-sm">
-				{c.category_name}
-				{#if c.open}<span class="muted tabular-nums">{c.open}</span>{/if}
-			</a>
-		{/each}
+		<div class="mt-2 flex flex-wrap justify-center gap-2">
+			{#each data.categories.slice(0, 6) as c (c.category_id)}
+				<a
+					href="/projects?category={c.category_id}"
+					class="badge border-primary-content/30 bg-primary-content/10 text-primary-content hover:bg-primary-content/20"
+				>
+					{c.category_name}
+				</a>
+			{/each}
+		</div>
 	</div>
-
-	<dl class="mt-12 grid grid-cols-3 divide-x divide-base-300 border-y border-base-300 py-5">
-		<div class="flex flex-col-reverse">
-			<dt class="muted small">Open projects</dt>
-			<dd class="text-2xl font-medium tabular-nums">{s.open_projects}</dd>
-		</div>
-		<div class="flex flex-col-reverse">
-			<dt class="muted small">Freelancers</dt>
-			<dd class="text-2xl font-medium tabular-nums">{s.freelancers}</dd>
-		</div>
-		<div class="flex flex-col-reverse">
-			<dt class="muted small">Paid out over {plural(s.completed, 'project')}</dt>
-			<dd class="text-2xl font-medium tabular-nums">{s.paid_out}</dd>
-		</div>
-	</dl>
 </section>
 
-<div class="vstack gap-14">
+<div class="relative z-[1] mx-auto -mt-12 mb-16 max-w-4xl px-4">
+	<div class="stats w-full stats-vertical border border-base-300 shadow-md sm:stats-horizontal">
+		<div class="stat place-items-center">
+			<div class="stat-title">Open projects</div>
+			<div class="stat-value">{s.open_projects}</div>
+		</div>
+		<div class="stat place-items-center">
+			<div class="stat-title">Freelancers</div>
+			<div class="stat-value">{s.freelancers}</div>
+		</div>
+		<div class="stat place-items-center">
+			<div class="stat-title">Paid out</div>
+			<div class="stat-value text-primary">{s.paid_out}</div>
+			<div class="stat-desc">over {plural(s.completed, 'project')}</div>
+		</div>
+	</div>
+</div>
+
+<div class="grid gap-16">
 	<section>
-		{@render heading('Latest projects', '/projects', 'See all projects')}
-		<div class="grid gap-4 md:grid-cols-2">
+		{@render heading('Latest projects', '/projects')}
+		<div class="grid gap-6 md:grid-cols-2">
 			{#each data.projects as p (p.id)}
 				<ProjectCard {p} />
 			{:else}
@@ -75,32 +86,17 @@
 	</section>
 
 	<section>
-		{@render heading('AI services', '/services', 'See all services')}
-		<div class="grid gap-4 md:grid-cols-3">
+		{@render heading('AI services', '/services')}
+		<div class="grid gap-6 md:grid-cols-3">
 			{#each data.services as sv (sv.id)}
-				<article class="card bg-base-100 card-border">
-					<div class="card-body gap-2">
-						<span class="muted small">{sv.category}</span>
-						<h3 class="font-medium">{sv.title}</h3>
-						{#if sv.description}<p class="muted small line-clamp-2">{sv.description}</p>{/if}
-						<p class="small">
-							by <a href="/freelancers/{sv.freelancerId}" class="link">{sv.freelancer}</a>
-							{#if sv.rating}<span class="muted">·</span>
-								<Rating value={sv.rating} size={13} />{/if}
-						</p>
-						<div class="mt-auto flex items-center justify-between border-t border-base-300 pt-3">
-							<strong class="tabular-nums">{sv.price}</strong>
-							<span class="muted small">{sv.days}</span>
-						</div>
-					</div>
-				</article>
+				<ServiceCard s={sv} />
 			{/each}
 		</div>
 	</section>
 
 	<section>
-		{@render heading('Top rated freelancers', '/freelancers', 'See all freelancers')}
-		<div class="grid gap-4 md:grid-cols-3">
+		{@render heading('Top rated freelancers', '/freelancers')}
+		<div class="grid gap-6 md:grid-cols-3">
 			{#each data.freelancers as f (f.id)}
 				<FreelancerCard {f} />
 			{/each}
@@ -108,8 +104,11 @@
 	</section>
 </div>
 
-<footer class="muted small mt-16 flex flex-wrap justify-end gap-4 border-t border-base-300 pt-6">
-	<a href="/projects" class="hover:underline">Projects</a>
-	<a href="/services" class="hover:underline">AI services</a>
-	<a href="/freelancers" class="hover:underline">Freelancers</a>
+<footer class="mt-20 footer items-center border-t border-base-300 pt-8 sm:footer-horizontal">
+	<a href="/" class="brand px-0"><span class="brand-mark">AI</span>AI Freelance</a>
+	<nav class="grid-flow-col gap-6 sm:justify-self-end">
+		<a href="/projects" class="link link-hover">Projects</a>
+		<a href="/services" class="link link-hover">AI services</a>
+		<a href="/freelancers" class="link link-hover">Freelancers</a>
+	</nav>
 </footer>

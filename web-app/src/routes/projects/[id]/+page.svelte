@@ -12,7 +12,7 @@
 <section class="hero mb-5 rounded-box bg-base-100 ring-1 ring-base-300">
 	<div class="hero-content w-full max-w-none flex-col items-start gap-6 p-6 lg:p-8">
 		<div class="flex flex-wrap items-center gap-2">
-			<span class="badge badge-soft badge-primary">{p.area}</span>
+			<span class="muted small truncate">{p.area}</span>
 			<Status value={p.status} />
 		</div>
 		<div>

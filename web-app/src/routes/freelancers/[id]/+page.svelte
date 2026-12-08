@@ -13,7 +13,7 @@
 <section class="hero mb-5 rounded-box bg-base-100 ring-1 ring-base-300">
 	<div class="hero-content w-full max-w-none flex-col items-start gap-6 p-6 sm:flex-row lg:p-8">
 		<div class="avatar avatar-placeholder">
-			<div class="w-20 rounded-full bg-primary/10 text-primary">
+			<div class="w-20 rounded-full bg-base-300 text-base-content">
 				<span class="text-2xl font-medium">{initials(f.name)}</span>
 			</div>
 		</div>

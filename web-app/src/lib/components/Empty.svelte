@@ -12,7 +12,7 @@
 </script>
 
 <div class="flex flex-col items-center gap-1 px-6 py-12 text-center">
-	<span class="mb-2 grid size-11 place-items-center rounded-full bg-base-200 text-base-content/50">
+	<span class="mb-2 grid size-11 place-items-center rounded-full bg-base-200 text-base-content/60">
 		<Icon size={20} />
 	</span>
 	<p class="font-medium">{title}</p>

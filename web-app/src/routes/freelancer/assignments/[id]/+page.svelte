@@ -60,30 +60,17 @@
 		</table>
 	</section>
 
-	{#if a.status === 'In-Progress'}
-		<form method="POST" action="?/updateProgress" class="panel">
-			<header class="panel-header"><h2>Progress</h2></header>
-			<fieldset class="panel-body fieldset">
-				<label class="label" for="progress">How far along is the work?</label>
-				<input
-					id="progress"
-					name="progress"
-					type="range"
-					min="0"
-					max="100"
-					step="10"
-					value="0"
-					class="range range-primary range-sm"
-				/>
-				<div class="form-actions">
-					<button class="btn btn-primary">Update</button>
-					{#if form?.success}
-						<span class="feedback text-success">Progress updated</span>
-					{/if}
-				</div>
-			</fieldset>
+	{#if a.status === 'Active'}
+		<form method="POST" action="?/complete" class="panel">
+			<header class="panel-header"><h2>Finish the work</h2></header>
+			<div class="panel-body">
+				<p class="muted mb-4">
+					Mark the assignment as completed once you've delivered everything to {a.client}.
+				</p>
+				<button class="btn btn-primary">Mark as completed</button>
+			</div>
 		</form>
-	{:else if !data.reviewed}
+	{:else if a.status === 'Completed' && !data.reviewed}
 		<section class="panel">
 			<header class="panel-header"><h2>Finished</h2></header>
 			<div class="panel-body">

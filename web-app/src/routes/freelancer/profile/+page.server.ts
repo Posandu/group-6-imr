@@ -1,22 +1,38 @@
+import { fail } from '@sveltejs/kit';
 import { money } from '#lib/format.ts';
+import { setUser } from '#lib/server/auth.ts';
+import { listCategories } from '#lib/server/controllers/categories.ts';
 import {
+	addFreelancerSkill,
+	addService,
 	getFreelancerProfile,
 	listFreelancerSkills,
-	listServices
+	listOtherSkills,
+	listServices,
+	removeFreelancerSkill,
+	removeService,
+	saveFreelancerProfile
 } from '#lib/server/controllers/freelancer/profile.ts';
 import type { Actions, PageServerLoad } from './$types';
 
+const levels = ['Beginner', 'Intermediate', 'Advanced', 'Expert'];
+
 export const load: PageServerLoad = async ({ locals }) => {
 	const id = locals.user!.id;
-	const [profile, skills, services] = await Promise.all([
+	const [profile, skills, otherSkills, services, categories] = await Promise.all([
 		getFreelancerProfile(id),
 		listFreelancerSkills(id),
-		listServices(id)
+		listOtherSkills(id),
+		listServices(id),
+		listCategories()
 	]);
 
 	return {
 		profile,
-		skills: skills.map((s) => s.skill_name),
+		skills: skills.map((s) => ({ id: s.skill_id, name: s.skill_name, level: s.proficiency_level })),
+		otherSkills,
+		categories,
+		levels,
 		services: services.map((s) => ({
 			id: s.service_id,
 			title: s.service_title,
@@ -29,11 +45,51 @@ export const load: PageServerLoad = async ({ locals }) => {
 };
 
 export const actions: Actions = {
-	save: () => {
+	save: async ({ request, locals, cookies }) => {
+		const form = await request.formData();
+		const name = String(form.get('name') ?? '').trim();
+		const rate = form.get('rate') ? Number(form.get('rate')) : null;
+		const experience = Number(form.get('experience') || 0);
+		if (!name) return fail(400, { message: 'Name is required' });
+		if ((rate != null && rate < 0) || experience < 0)
+			return fail(400, { message: "Rate and experience can't be negative" });
+
+		await saveFreelancerProfile(locals.user!.id, {
+			name,
+			bio: String(form.get('bio') ?? '').trim(),
+			rate,
+			experience
+		});
+		setUser(cookies, { ...locals.user!, name });
 		return { success: true };
 	},
-	addSkill: () => {},
-	removeSkill: () => {},
-	addService: () => {},
-	removeService: () => {}
+	addSkill: async ({ request, locals }) => {
+		const form = await request.formData();
+		const level = String(form.get('level'));
+		if (!levels.includes(level)) return fail(400, { message: 'Pick a level' });
+		await addFreelancerSkill(locals.user!.id, Number(form.get('skill')), level);
+	},
+	removeSkill: async ({ request, locals }) => {
+		const form = await request.formData();
+		await removeFreelancerSkill(locals.user!.id, Number(form.get('skill')));
+	},
+	addService: async ({ request, locals }) => {
+		const form = await request.formData();
+		const title = String(form.get('service') ?? '').trim();
+		const price = Number(form.get('price'));
+		const days = Number(form.get('days'));
+		if (!title || !(price > 0) || !(days > 0))
+			return fail(400, { message: 'Service needs a title, price and delivery days' });
+
+		await addService(locals.user!.id, {
+			title,
+			categoryId: Number(form.get('category')),
+			price,
+			days
+		});
+	},
+	removeService: async ({ request, locals }) => {
+		const form = await request.formData();
+		await removeService(locals.user!.id, Number(form.get('id')));
+	}
 };

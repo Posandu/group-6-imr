@@ -1,12 +1,16 @@
 <script lang="ts">
 	import type { PageProps } from './$types';
 
-	let { data }: PageProps = $props();
+	let { data, form }: PageProps = $props();
 </script>
 
 <div class="page-header">
 	<h1>Skills and categories</h1>
 </div>
+
+{#if form?.message}
+	<div class="mb-5 alert alert-soft alert-error">{form.message}</div>
+{/if}
 
 <div class="split">
 	<section class="panel">
@@ -20,7 +24,30 @@
 			</thead>
 			<tbody>
 				{#each data.skills as s (s.skill_id)}
-					<tr><td>{s.skill_name}</td><td>{s.category}</td><td class="num">{s.freelancers}</td></tr>
+					<tr>
+						<td>
+							<form method="POST" class="flex items-center gap-1">
+								<input type="hidden" name="id" value={s.skill_id} />
+								<input
+									name="name"
+									value={s.skill_name}
+									class="input flex-1 input-ghost input-sm"
+									aria-label="Skill name"
+									required
+								/>
+								<button formaction="?/updateSkill" class="btn btn-ghost btn-sm">Save</button>
+								<button
+									formaction="?/deleteSkill"
+									formnovalidate
+									class="btn btn-ghost text-error btn-sm"
+								>
+									Delete
+								</button>
+							</form>
+						</td>
+						<td>{s.category}</td>
+						<td class="num">{s.freelancers}</td>
+					</tr>
 				{:else}
 					<tr><td colspan="3" class="empty">No skills</td></tr>
 				{/each}
@@ -46,7 +73,27 @@
 			<tbody>
 				{#each data.categories as c (c.category_id)}
 					<tr>
-						<td>{c.category_name}<span class="sub">{c.description}</span></td>
+						<td>
+							<form method="POST" class="flex items-center gap-1">
+								<input type="hidden" name="id" value={c.category_id} />
+								<input
+									name="name"
+									value={c.category_name}
+									class="input flex-1 input-ghost input-sm"
+									aria-label="Category name"
+									required
+								/>
+								<button formaction="?/updateCategory" class="btn btn-ghost btn-sm">Save</button>
+								<button
+									formaction="?/deleteCategory"
+									formnovalidate
+									class="btn btn-ghost text-error btn-sm"
+								>
+									Delete
+								</button>
+							</form>
+							{#if c.description}<span class="sub">{c.description}</span>{/if}
+						</td>
 						<td class="num">{c.skills}<span class="sub">skills</span></td>
 					</tr>
 				{:else}

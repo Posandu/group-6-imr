@@ -40,3 +40,18 @@ export async function hasReviewed(assignmentId: number, reviewerId: number) {
 	);
 	return row.n > 0;
 }
+
+// trg_Assignment_AfterUpdate then marks the project Completed
+export const completeAssignment = (assignmentId: number, freelancerId: number) =>
+	query(
+		`
+		UPDATE a
+		SET assignment_status = 'Completed',
+		    end_date = ISNULL(a.end_date, CAST(GETDATE() AS DATE))
+		FROM ASSIGNMENT a
+		JOIN PROPOSAL p ON p.proposal_id = a.proposal_id
+		WHERE a.assignment_id = @assignmentId
+		  AND p.freelancer_id = @freelancerId
+		  AND a.assignment_status = 'Active'`,
+		{ assignmentId, freelancerId }
+	);

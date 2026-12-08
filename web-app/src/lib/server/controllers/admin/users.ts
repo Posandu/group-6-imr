@@ -17,3 +17,11 @@ export const listUsers = (role: string) =>
 		ORDER BY user_id`,
 		{ role }
 	);
+
+export const setUserStatus = (userId: number, status: 'Active' | 'Suspended') =>
+	query(`UPDATE [USER] SET account_status = @status WHERE user_id = @userId`, { userId, status });
+
+// subtype rows go with it (ON DELETE CASCADE). Fails with error 547 if the
+// user already has projects, proposals, payments etc.
+export const deleteUser = (userId: number) =>
+	query(`DELETE FROM [USER] WHERE user_id = @userId`, { userId });

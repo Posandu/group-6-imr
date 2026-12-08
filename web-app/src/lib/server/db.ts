@@ -33,3 +33,6 @@ export async function procedure<T = Row>(name: string, params?: Params): Promise
 }
 
 export { sql };
+
+// 547 = foreign key / check conflict, 2627 and 2601 = duplicate
+export const sqlError = (err: unknown) => (err as { number?: number })?.number ?? 0;

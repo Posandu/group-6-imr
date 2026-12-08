@@ -48,6 +48,8 @@
 				<button class="btn btn-primary">Save changes</button>
 				{#if form?.success}
 					<span class="feedback text-success">Saved</span>
+				{:else if form?.message}
+					<span class="feedback text-error">{form.message}</span>
 				{/if}
 			</div>
 		</fieldset>
@@ -60,14 +62,32 @@
 				<div class="actions"><span class="count">{data.skills.length}</span></div>
 			</header>
 			<div class="panel-body tags">
-				{#each data.skills as s (s)}
-					<span class="badge badge-soft">{s}</span>
+				{#each data.skills as s (s.id)}
+					<form method="POST" action="?/removeSkill" class="badge gap-1 badge-soft">
+						<input type="hidden" name="skill" value={s.id} />
+						{s.name}<span class="opacity-60">· {s.level}</span>
+						<button
+							class="cursor-pointer opacity-60 hover:opacity-100"
+							aria-label="Remove {s.name}"
+						>
+							×
+						</button>
+					</form>
 				{:else}
 					<p class="muted">No skills added</p>
 				{/each}
 			</div>
 			<form method="POST" action="?/addSkill" class="panel-footer toolbar">
-				<input name="skill" class="input flex-1" placeholder="e.g. PyTorch" required />
+				<select name="skill" class="select flex-1" required>
+					{#each data.otherSkills as s (s.skill_id)}
+						<option value={s.skill_id}>{s.skill_name}</option>
+					{/each}
+				</select>
+				<select name="level" class="select w-36">
+					{#each data.levels as l (l)}
+						<option selected={l === 'Intermediate'}>{l}</option>
+					{/each}
+				</select>
 				<button class="btn">Add</button>
 			</form>
 		</section>
@@ -86,19 +106,42 @@
 								<span class="sub">{s.category} · {s.days} days{s.active ? '' : ' · inactive'}</span>
 							</td>
 							<td class="num">{s.price}</td>
+							<td class="num">
+								{#if s.active}
+									<form method="POST" action="?/removeService">
+										<input type="hidden" name="id" value={s.id} />
+										<button class="btn btn-ghost text-error btn-sm">Remove</button>
+									</form>
+								{/if}
+							</td>
 						</tr>
 					{:else}
-						<tr><td class="empty">No services added</td></tr>
+						<tr><td colspan="3" class="empty">No services added</td></tr>
 					{/each}
 				</tbody>
 			</table>
-			<form method="POST" action="?/addService" class="panel-footer toolbar">
+			<form method="POST" action="?/addService" class="panel-footer toolbar flex-wrap">
 				<input
 					name="service"
 					class="input flex-1"
 					placeholder="e.g. Chatbot development"
 					required
 				/>
+				<select name="category" class="select w-44" aria-label="Category">
+					{#each data.categories as c (c.category_id)}
+						<option value={c.category_id}>{c.category_name}</option>
+					{/each}
+				</select>
+				<input
+					name="price"
+					type="number"
+					min="1"
+					step="0.01"
+					class="input w-28"
+					placeholder="Price $"
+					required
+				/>
+				<input name="days" type="number" min="1" class="input w-24" placeholder="Days" required />
 				<button class="btn">Add</button>
 			</form>
 		</section>

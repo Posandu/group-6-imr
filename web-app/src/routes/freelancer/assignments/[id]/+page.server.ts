@@ -1,6 +1,7 @@
 import { error } from '@sveltejs/kit';
 import { date, money } from '#lib/format.ts';
 import {
+	completeAssignment,
 	getAssignment,
 	hasReviewed,
 	listAssignmentPayments
@@ -39,8 +40,8 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 };
 
 export const actions: Actions = {
-	updateProgress: () => {
+	complete: async ({ params, locals }) => {
+		await completeAssignment(Number(params.id), locals.user!.id);
 		return { success: true };
-	},
-	completeMilestone: () => {}
+	}
 };

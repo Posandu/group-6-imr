@@ -14,3 +14,32 @@ export const listSkills = () =>
 		FROM AI_SKILL s
 		JOIN AI_CATEGORY c ON c.category_id = s.category_id
 		ORDER BY c.category_name, s.skill_name`);
+
+export const addSkill = (name: string, categoryId: number) =>
+	query(`INSERT INTO AI_SKILL (skill_name, category_id) VALUES (@name, @categoryId)`, {
+		name,
+		categoryId
+	});
+
+export const renameSkill = (skillId: number, name: string) =>
+	query(`UPDATE AI_SKILL SET skill_name = @name WHERE skill_id = @skillId`, { skillId, name });
+
+// fails with 547 while freelancers or projects still use it
+export const deleteSkill = (skillId: number) =>
+	query(`DELETE FROM AI_SKILL WHERE skill_id = @skillId`, { skillId });
+
+export const addCategory = (name: string, adminId: number) =>
+	query(`INSERT INTO AI_CATEGORY (category_name, managed_by) VALUES (@name, @adminId)`, {
+		name,
+		adminId
+	});
+
+export const renameCategory = (categoryId: number, name: string) =>
+	query(`UPDATE AI_CATEGORY SET category_name = @name WHERE category_id = @categoryId`, {
+		categoryId,
+		name
+	});
+
+// fails with 547 while skills, services or projects use it
+export const deleteCategory = (categoryId: number) =>
+	query(`DELETE FROM AI_CATEGORY WHERE category_id = @categoryId`, { categoryId });

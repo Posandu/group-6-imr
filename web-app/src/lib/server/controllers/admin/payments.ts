@@ -33,3 +33,9 @@ export const listPayments = () =>
 		JOIN CLIENT c     ON c.user_id = pr.client_id
 		JOIN [USER] u     ON u.user_id = p.freelancer_id
 		ORDER BY pay.transaction_date DESC`);
+
+export const setPaymentStatus = (paymentId: number, status: string) =>
+	query(`UPDATE PAYMENT SET payment_status = @status WHERE payment_id = @paymentId`, {
+		paymentId,
+		status
+	});

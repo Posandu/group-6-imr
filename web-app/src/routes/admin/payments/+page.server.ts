@@ -1,5 +1,10 @@
+import { fail } from '@sveltejs/kit';
 import { date, money } from '#lib/format.ts';
-import { listPayments, totalFees } from '#lib/server/controllers/admin/payments.ts';
+import {
+	listPayments,
+	setPaymentStatus,
+	totalFees
+} from '#lib/server/controllers/admin/payments.ts';
 import type { Actions, PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async () => {
@@ -21,5 +26,10 @@ export const load: PageServerLoad = async () => {
 };
 
 export const actions: Actions = {
-	setStatus: () => {}
+	setStatus: async ({ request }) => {
+		const form = await request.formData();
+		const status = String(form.get('status'));
+		if (!['Pending', 'Completed', 'Failed', 'Refunded'].includes(status)) return fail(400);
+		await setPaymentStatus(Number(form.get('id')), status);
+	}
 };

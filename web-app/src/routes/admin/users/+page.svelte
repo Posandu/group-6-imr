@@ -2,12 +2,16 @@
 	import Status from '#lib/components/Status.svelte';
 	import type { PageProps } from './$types';
 
-	let { data }: PageProps = $props();
+	let { data, form }: PageProps = $props();
 </script>
 
 <div class="page-header">
 	<h1>Users</h1>
 </div>
+
+{#if form?.message}
+	<div class="mb-5 alert alert-soft alert-error">{form.message}</div>
+{/if}
 
 <section class="panel">
 	<header class="panel-header">

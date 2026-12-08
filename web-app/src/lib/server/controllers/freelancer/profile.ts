@@ -13,9 +13,9 @@ export async function getFreelancerProfile(freelancerId: number) {
 }
 
 export const listFreelancerSkills = (freelancerId: number) =>
-	query<{ skill_name: string }>(
+	query<{ skill_id: number; skill_name: string; proficiency_level: string }>(
 		`
-		SELECT s.skill_name
+		SELECT s.skill_id, s.skill_name, fs.proficiency_level
 		FROM FREELANCER_SKILL fs
 		JOIN AI_SKILL s ON s.skill_id = fs.skill_id
 		WHERE fs.freelancer_id = @freelancerId
@@ -32,4 +32,75 @@ export const listServices = (freelancerId: number) =>
 		WHERE s.freelancer_id = @freelancerId
 		ORDER BY s.service_title`,
 		{ freelancerId }
+	);
+
+// skills the freelancer doesn't have yet, for the add dropdown
+export const listOtherSkills = (freelancerId: number) =>
+	query<{ skill_id: number; skill_name: string }>(
+		`
+		SELECT skill_id, skill_name
+		FROM AI_SKILL
+		WHERE skill_id NOT IN (SELECT skill_id FROM FREELANCER_SKILL WHERE freelancer_id = @freelancerId)
+		ORDER BY skill_name`,
+		{ freelancerId }
+	);
+
+export const saveFreelancerProfile = (
+	freelancerId: number,
+	p: { name: string; bio: string; rate: number | null; experience: number }
+) =>
+	query(
+		`
+		SET XACT_ABORT ON;
+		BEGIN TRANSACTION;
+
+		UPDATE [USER] SET full_name = @name WHERE user_id = @freelancerId;
+
+		UPDATE FREELANCER
+		SET bio = NULLIF(@bio, ''), hourly_rate = @rate, experience_years = @experience
+		WHERE user_id = @freelancerId;
+
+		COMMIT TRANSACTION;`,
+		{ freelancerId, ...p }
+	);
+
+export const addFreelancerSkill = (freelancerId: number, skillId: number, level: string) =>
+	query(
+		`
+		INSERT INTO FREELANCER_SKILL (freelancer_id, skill_id, proficiency_level)
+		VALUES (@freelancerId, @skillId, @level)`,
+		{ freelancerId, skillId, level }
+	);
+
+export const removeFreelancerSkill = (freelancerId: number, skillId: number) =>
+	query(
+		`DELETE FROM FREELANCER_SKILL WHERE freelancer_id = @freelancerId AND skill_id = @skillId`,
+		{
+			freelancerId,
+			skillId
+		}
+	);
+
+export const addService = (
+	freelancerId: number,
+	s: { title: string; categoryId: number; price: number; days: number }
+) =>
+	query(
+		`
+		INSERT INTO AI_SERVICE (service_title, base_price, delivery_days, freelancer_id, category_id)
+		VALUES (@title, @price, @days, @freelancerId, @categoryId)`,
+		{ freelancerId, ...s }
+	);
+
+// services already linked to a project are hidden instead of deleted
+export const removeService = (freelancerId: number, serviceId: number) =>
+	query(
+		`
+		IF EXISTS (SELECT 1 FROM PROJECT WHERE service_id = @serviceId)
+			UPDATE AI_SERVICE SET is_active = 0
+			WHERE service_id = @serviceId AND freelancer_id = @freelancerId;
+		ELSE
+			DELETE FROM AI_SERVICE
+			WHERE service_id = @serviceId AND freelancer_id = @freelancerId;`,
+		{ freelancerId, serviceId }
 	);

@@ -48,7 +48,8 @@
 							>
 								<option>Pending</option>
 								<option>Completed</option>
-								<option>On Hold</option>
+								<option>Failed</option>
+								<option>Refunded</option>
 							</select>
 						</form>
 					</td>

@@ -1,0 +1,18 @@
+export const money = (n: number | null) =>
+	'$' + (n ?? 0).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+
+export const budget = (min: number, max: number) => `${money(min)} – ${money(max)}`;
+
+export const date = (d: Date | string | null) =>
+	d
+		? new Date(
+				(d instanceof Date ? d.toISOString() : d).slice(0, 10) + 'T00:00:00Z'
+			).toLocaleDateString('en-GB', {
+				day: 'numeric',
+				month: 'short',
+				year: 'numeric',
+				timeZone: 'UTC'
+			})
+		: '';
+
+export const rating = (r: number | null) => (r == null ? null : r.toFixed(1));

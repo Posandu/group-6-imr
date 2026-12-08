@@ -1,37 +1,36 @@
 import { fail, redirect } from '@sveltejs/kit';
-import { homes, roles, type Role } from '#lib/roles.ts';
-import { setUser } from '#lib/server/auth.ts';
-import { d, demoLogin, roleOf, userName } from '#lib/server/demo.ts';
+import { homes } from '#lib/roles.ts';
+import { checkPassword, setUser } from '#lib/server/auth.ts';
+import { findAccount, listAccounts } from '#lib/server/controllers/auth.ts';
 import type { Actions, PageServerLoad } from './$types';
 
-export const load: PageServerLoad = () => {
-	return {
-		accounts: d.users.map((u) => ({
-			email: u.email,
-			name: userName(u.user_id),
-			role: roleOf(u.user_id)
-		}))
-	};
+export const load: PageServerLoad = async () => {
+	const accounts = await listAccounts();
+	return { accounts: accounts.map(({ name, email, role }) => ({ name, email, role })) };
 };
 
 export const actions: Actions = {
 	default: async ({ request, cookies }) => {
 		const form = await request.formData();
+		const demo = form.get('account');
 
-		const demoUser = d.users.find((u) => u.email === form.get('account'));
-		const demoRole = demoUser && roleOf(demoUser.user_id);
-		if (demoRole) {
-			setUser(cookies, demoLogin(demoUser.email, demoRole));
-			redirect(303, homes[demoRole]);
+		// demo account buttons skip the password
+		if (typeof demo === 'string') {
+			const account = await findAccount(demo);
+			if (!account) return fail(400, { message: 'Account not found' });
+			setUser(cookies, { id: account.id, name: account.name, role: account.role });
+			redirect(303, homes[account.role]);
 		}
 
-		const email = form.get('email');
-		const role = form.get('role') as Role;
+		const email = String(form.get('email') ?? '');
+		const password = String(form.get('password') ?? '');
+		const role = form.get('role');
 
-		if (typeof email !== 'string' || !email || !roles.includes(role))
-			return fail(400, { message: 'Email and role are required' });
+		const account = await findAccount(email);
+		if (!account || account.role !== role || !checkPassword(password, account.password_hash))
+			return fail(400, { message: 'Wrong email, password or role' });
 
-		setUser(cookies, demoLogin(email, role));
-		redirect(303, homes[role]);
+		setUser(cookies, { id: account.id, name: account.name, role: account.role });
+		redirect(303, homes[account.role]);
 	}
 };

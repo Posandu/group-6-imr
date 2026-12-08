@@ -1,26 +1,22 @@
-import { assignment, d, date, money, project } from '#lib/server/demo.ts';
+import { date, money } from '#lib/format.ts';
+import { listFreelancerPayments } from '#lib/server/controllers/freelancer/payments.ts';
 import type { PageServerLoad } from './$types';
 
-export const load: PageServerLoad = ({ locals }) => {
-	const mine = d.payments.filter(
-		(p) => assignment(p.assignment_id)?.freelancer_id === locals.user?.id
-	);
-	const net = (p: (typeof mine)[number]) => p.amount - p.platform_fee;
+export const load: PageServerLoad = async ({ locals }) => {
+	const payments = await listFreelancerPayments(locals.user!.id);
 	const total = (status: string) =>
-		mine.filter((p) => p.payment_status === status).reduce((s, p) => s + net(p), 0);
+		payments.filter((p) => p.payment_status === status).reduce((s, p) => s + p.net_amount, 0);
 
 	return {
 		received: money(total('Completed')),
-		pending: money(total('Pending') + total('On Hold')),
-		payments: mine
-			.toSorted((a, b) => b.transaction_date.localeCompare(a.transaction_date))
-			.map((p) => ({
-				id: p.payment_id,
-				project: project(assignment(p.assignment_id)!.project_id)!.title,
-				amount: money(net(p)),
-				fee: money(p.platform_fee),
-				date: date(p.transaction_date),
-				status: p.payment_status
-			}))
+		pending: money(total('Pending')),
+		payments: payments.map((p) => ({
+			id: p.payment_id,
+			project: p.project_title,
+			amount: money(p.net_amount),
+			fee: money(p.platform_fee),
+			date: date(p.transaction_date),
+			status: p.payment_status
+		}))
 	};
 };

@@ -1,96 +1,73 @@
+import { money } from '#lib/format.ts';
 import {
-	averageRating,
-	category,
-	client,
-	d,
-	freelancer,
-	money,
-	project
-} from '#lib/server/demo.ts';
+	platformStats,
+	projectsByCategory,
+	projectsByStatus,
+	revenueReport,
+	topClients,
+	topFreelancers
+} from '#lib/server/controllers/manager/reports.ts';
 import type { PageServerLoad } from './$types';
 
 type Row = { label: string; value: string; share: number };
 
-const tally = <T>(items: T[], key: (x: T) => string, amount: (x: T) => number = () => 1) => {
-	const m = new Map<string, number>();
-	for (const x of items) m.set(key(x), (m.get(key(x)) ?? 0) + amount(x));
-	return [...m].toSorted((a, b) => b[1] - a[1]);
-};
-
-const ranked = (
-	entries: [string, number][],
-	format: (label: string, n: number) => string
+const ranked = <T extends { label: string; n: number }>(
+	rows: T[],
+	format: (row: T) => string
 ): Row[] => {
-	const max = Math.max(...entries.map(([, n]) => n), 1);
-	return entries.map(([label, n]) => ({ label, value: format(label, n), share: n / max }));
+	const max = Math.max(...rows.map((r) => r.n), 1);
+	return rows.map((r) => ({ label: r.label, value: format(r), share: r.n / max }));
 };
 
-const monthLabel = (key: string) =>
-	new Date(key + '-01T00:00:00Z').toLocaleDateString('en-GB', { month: 'short', timeZone: 'UTC' });
+export const load: PageServerLoad = async () => {
+	const stats = await platformStats();
 
-export const load: PageServerLoad = () => {
-	const completed = d.payments.filter((p) => p.payment_status === 'Completed');
-	const clientOf = (p: (typeof completed)[number]) => {
-		const a = d.assignments.find((x) => x.assignment_id === p.assignment_id)!;
-		const c = client(project(a.project_id)!.client_id);
-		return c.organization_name ?? c.display_name;
-	};
-
-	const feesByMonth = new Map(
-		tally(
-			completed,
-			(p) => p.transaction_date.slice(0, 7),
-			(p) => p.platform_fee
-		)
+	// the 6 months up to the latest completed payment
+	const last: Date = stats.last_payment ?? new Date();
+	const months = Array.from(
+		{ length: 6 },
+		(_, i) => new Date(Date.UTC(last.getUTCFullYear(), last.getUTCMonth() - 5 + i, 1))
 	);
-	const months = Array.from({ length: 6 }, (_, i) => `2026-${String(7 + i).padStart(2, '0')}`);
-	const maxFee = Math.max(...months.map((m) => feesByMonth.get(m) ?? 0), 1);
-	const lastWithRevenue = months.findLast((m) => feesByMonth.has(m));
+	const end = new Date(Date.UTC(last.getUTCFullYear(), last.getUTCMonth() + 1, 0));
 
-	const ratingByName = new Map(
-		d.freelancers.map((f) => [f.full_name, averageRating(f.freelancer_id)])
-	);
+	const [report, byStatus, byCategory, freelancers, clients] = await Promise.all([
+		revenueReport(months[0], end),
+		projectsByStatus(),
+		projectsByCategory(),
+		topFreelancers(),
+		topClients()
+	]);
+
+	const feeFor = (m: Date) =>
+		report
+			.filter((r) => r.year === m.getUTCFullYear() && r.month === m.getUTCMonth() + 1)
+			.reduce((s, r) => s + r.platform_revenue, 0);
+	const fees = months.map(feeFor);
+	const maxFee = Math.max(...fees, 1);
 
 	return {
 		stats: {
-			projects: d.projects.length,
-			openProjects: d.projects.filter((p) => p.project_status === 'Open').length,
-			revenue: money(completed.reduce((s, p) => s + p.platform_fee, 0)),
-			payments: completed.length,
-			freelancers: d.freelancers.length,
-			activeFreelancers: new Set(
-				d.assignments
-					.filter((a) => a.assignment_status === 'In-Progress')
-					.map((a) => a.freelancer_id)
-			).size,
-			clients: d.clients.length,
-			countries: new Set(d.clients.map((c) => c.country)).size
+			projects: stats.projects,
+			openProjects: stats.open_projects,
+			revenue: money(stats.revenue),
+			payments: stats.payments,
+			freelancers: stats.freelancers,
+			activeFreelancers: stats.active_freelancers,
+			clients: stats.clients,
+			countries: stats.countries
 		},
-		revenue: months.map((m) => ({
-			label: monthLabel(m),
-			value: money(feesByMonth.get(m) ?? 0),
-			share: (feesByMonth.get(m) ?? 0) / maxFee,
-			current: m === lastWithRevenue
+		revenue: months.map((m, i) => ({
+			label: m.toLocaleDateString('en-GB', { month: 'short', timeZone: 'UTC' }),
+			value: money(fees[i]),
+			share: fees[i] / maxFee,
+			current: i === months.length - 1
 		})),
-		byStatus: ranked(
-			tally(d.projects, (p) => p.project_status.replace('-P', ' p')),
-			(_, n) => String(n)
-		),
+		byStatus: ranked(byStatus, (r) => String(r.n)),
 		topFreelancers: ranked(
-			tally(
-				d.assignments,
-				(a) => freelancer(a.freelancer_id).full_name,
-				(a) => a.agreed_amount
-			).slice(0, 5),
-			(name, n) => {
-				const r = ratingByName.get(name);
-				return money(n) + (r ? ` · ★ ${r.toFixed(1)}` : '');
-			}
+			freelancers,
+			(r) => money(r.n) + (r.avg_rating != null ? ` · ★ ${r.avg_rating.toFixed(1)}` : '')
 		),
-		popularAreas: ranked(
-			tally(d.projects, (p) => category(p.category_id).category_name),
-			(_, n) => `${n} project${n === 1 ? '' : 's'}`
-		),
-		topClients: ranked(tally(completed, clientOf, (p) => p.amount).slice(0, 5), (_, n) => money(n))
+		popularAreas: ranked(byCategory, (r) => `${r.n} project${r.n === 1 ? '' : 's'}`),
+		topClients: ranked(clients, (r) => money(r.n))
 	};
 };

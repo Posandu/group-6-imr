@@ -1,3 +1,4 @@
+import { randomBytes, scryptSync, timingSafeEqual } from 'node:crypto';
 import type { Cookies } from '@sveltejs/kit';
 import type { Role } from '#lib/roles.ts';
 
@@ -24,4 +25,18 @@ export function setUser(cookies: Cookies, user: User) {
 
 export function clearUser(cookies: Cookies) {
 	cookies.delete('session', { path: '/' });
+}
+
+// stored as salt:hash
+export function hashPassword(password: string) {
+	const salt = randomBytes(16).toString('hex');
+	return `${salt}:${scryptSync(password, salt, 32).toString('hex')}`;
+}
+
+export function checkPassword(password: string, stored: string) {
+	const [salt, hash] = stored.split(':');
+	if (!salt || !hash) return false;
+	const given = scryptSync(password, salt, 32);
+	const expected = Buffer.from(hash, 'hex');
+	return expected.length === given.length && timingSafeEqual(given, expected);
 }

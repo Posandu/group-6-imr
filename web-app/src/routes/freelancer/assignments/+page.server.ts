@@ -1,22 +1,18 @@
-import { client, d, date, money, paidFor, project } from '#lib/server/demo.ts';
+import { date, money } from '#lib/format.ts';
+import { listAssignments } from '#lib/server/controllers/freelancer/assignments.ts';
 import type { PageServerLoad } from './$types';
 
-export const load: PageServerLoad = ({ locals }) => {
+export const load: PageServerLoad = async ({ locals }) => {
+	const assignments = await listAssignments(locals.user!.id);
 	return {
-		assignments: d.assignments
-			.filter((a) => a.freelancer_id === locals.user?.id)
-			.map((a) => {
-				const p = project(a.project_id)!;
-				const c = client(p.client_id);
-				return {
-					id: a.assignment_id,
-					project: p.title,
-					client: c.organization_name ?? c.display_name,
-					amount: money(a.agreed_amount),
-					paidPercent: Math.round((paidFor(a.assignment_id) / a.agreed_amount) * 100),
-					due: date(a.end_date),
-					status: a.assignment_status
-				};
-			})
+		assignments: assignments.map((a) => ({
+			id: a.assignment_id,
+			project: a.project_title,
+			client: a.client_name,
+			amount: money(a.agreed_amount),
+			paidPercent: Math.round((a.paid / a.agreed_amount) * 100),
+			due: date(a.end_date),
+			status: a.assignment_status
+		}))
 	};
 };

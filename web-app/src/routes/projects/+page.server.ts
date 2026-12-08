@@ -1,30 +1,27 @@
-import { budget, category, d, date, requirementsOf } from '#lib/server/demo.ts';
+import { budget, date } from '#lib/format.ts';
+import { listCategories } from '#lib/server/controllers/categories.ts';
+import { listOpenProjects } from '#lib/server/controllers/projects.ts';
 import type { PageServerLoad } from './$types';
 
-export const load: PageServerLoad = ({ url }) => {
+export const load: PageServerLoad = async ({ url }) => {
 	const categoryId = Number(url.searchParams.get('category')) || 0;
-	const skill = (url.searchParams.get('skill') ?? '').trim().toLowerCase();
+	const skill = (url.searchParams.get('skill') ?? '').trim();
 
-	const projects = d.projects
-		.filter((p) => p.project_status === 'Open')
-		.filter((p) => !categoryId || p.category_id === categoryId)
-		.filter(
-			(p) =>
-				!skill ||
-				requirementsOf(p.project_id).some((s) => s.skill_name.toLowerCase().includes(skill))
-		)
-		.map((p) => ({
-			id: p.project_id,
-			title: p.title,
-			area: category(p.category_id).category_name,
-			budget: budget(p),
-			deadline: date(p.deadline)
-		}));
+	const [categories, projects] = await Promise.all([
+		listCategories(),
+		listOpenProjects(categoryId, skill)
+	]);
 
 	return {
 		category: categoryId ? String(categoryId) : '',
-		skill: url.searchParams.get('skill') ?? '',
-		categories: d.aiCategories,
-		projects
+		skill,
+		categories,
+		projects: projects.map((p) => ({
+			id: p.project_id,
+			title: p.title,
+			area: p.category_name,
+			budget: budget(p.budget_min, p.budget_max),
+			deadline: date(p.deadline)
+		}))
 	};
 };

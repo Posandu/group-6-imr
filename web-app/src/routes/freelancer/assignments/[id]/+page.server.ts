@@ -1,33 +1,40 @@
 import { error } from '@sveltejs/kit';
-import { assignment, client, d, date, money, paidFor, project } from '#lib/server/demo.ts';
+import { date, money } from '#lib/format.ts';
+import {
+	getAssignment,
+	hasReviewed,
+	listAssignmentPayments
+} from '#lib/server/controllers/freelancer/assignments.ts';
 import type { Actions, PageServerLoad } from './$types';
 
-export const load: PageServerLoad = ({ params, locals }) => {
-	const a = assignment(Number(params.id));
-	if (!a || a.freelancer_id !== locals.user?.id) error(404, 'Assignment not found');
-	const p = project(a.project_id)!;
-	const c = client(p.client_id);
+export const load: PageServerLoad = async ({ params, locals }) => {
+	const id = Number(params.id);
+	const a = await getAssignment(id, locals.user!.id);
+	if (!a) error(404, 'Assignment not found');
+
+	const [payments, reviewed] = await Promise.all([
+		listAssignmentPayments(id),
+		hasReviewed(id, locals.user!.id)
+	]);
 
 	return {
 		id: params.id,
 		assignment: {
-			project: p.title,
-			client: c.organization_name ?? c.display_name,
+			project: a.project_title,
+			client: a.client_name,
 			start: date(a.start_date),
 			end: date(a.end_date),
 			amount: money(a.agreed_amount),
-			paid: money(paidFor(a.assignment_id)),
+			paid: money(a.paid),
 			status: a.assignment_status
 		},
-		payments: d.payments
-			.filter((pm) => pm.assignment_id === a.assignment_id)
-			.map((pm) => ({
-				id: pm.payment_id,
-				amount: money(pm.amount),
-				date: date(pm.transaction_date),
-				status: pm.payment_status
-			})),
-		reviewed: d.reviews.some((r) => r.assignment_id === a.assignment_id)
+		payments: payments.map((pm) => ({
+			id: pm.payment_id,
+			amount: money(pm.amount),
+			date: date(pm.transaction_date),
+			status: pm.payment_status
+		})),
+		reviewed
 	};
 };
 

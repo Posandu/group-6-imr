@@ -14,4 +14,22 @@ export function db() {
 	return pool;
 }
 
+type Params = Record<string, unknown>;
+type Row = Record<string, any>;
+
+async function request(params: Params = {}) {
+	const req = (await db()).request();
+	for (const [name, value] of Object.entries(params)) req.input(name, value);
+	return req;
+}
+
+// raw sql with @named params, returns the rows
+export async function query<T = Row>(text: string, params?: Params): Promise<T[]> {
+	return (await (await request(params)).query<T>(text)).recordset;
+}
+
+export async function procedure<T = Row>(name: string, params?: Params): Promise<T[]> {
+	return (await (await request(params)).execute<T>(name)).recordset;
+}
+
 export { sql };

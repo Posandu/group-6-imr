@@ -1,32 +1,36 @@
-import { budget, client, d, freelancer, money, project, proposalCount } from '#lib/server/demo.ts';
+import { budget, money } from '#lib/format.ts';
+import {
+	listProjects,
+	listProposals,
+	listStatuses
+} from '#lib/server/controllers/admin/projects.ts';
 import type { PageServerLoad } from './$types';
 
-export const load: PageServerLoad = ({ url }) => {
+export const load: PageServerLoad = async ({ url }) => {
 	const status = url.searchParams.get('status') ?? '';
-	const projects = d.projects.filter((p) => !status || p.project_status === status);
+	const [statuses, projects, proposals] = await Promise.all([
+		listStatuses(),
+		listProjects(status),
+		listProposals(status)
+	]);
 
 	return {
 		status,
-		statuses: [...new Set(d.projects.map((p) => p.project_status))],
-		projects: projects.map((p) => {
-			const c = client(p.client_id);
-			return {
-				id: p.project_id,
-				title: p.title,
-				client: c.organization_name ?? c.display_name,
-				budget: budget(p),
-				proposals: proposalCount(p.project_id),
-				status: p.project_status
-			};
-		}),
-		proposals: d.proposals
-			.filter((pr) => projects.some((p) => p.project_id === pr.project_id))
-			.map((pr) => ({
-				id: pr.proposal_id,
-				project: project(pr.project_id)!.title,
-				freelancer: freelancer(pr.freelancer_id).full_name,
-				bid: money(pr.bid_amount),
-				status: pr.proposal_status
-			}))
+		statuses: statuses.map((s) => s.project_status),
+		projects: projects.map((p) => ({
+			id: p.project_id,
+			title: p.title,
+			client: p.client_name,
+			budget: budget(p.budget_min, p.budget_max),
+			proposals: p.proposals,
+			status: p.project_status
+		})),
+		proposals: proposals.map((pr) => ({
+			id: pr.proposal_id,
+			project: pr.project_title,
+			freelancer: pr.freelancer_name,
+			bid: money(pr.bid_amount),
+			status: pr.proposal_status
+		}))
 	};
 };

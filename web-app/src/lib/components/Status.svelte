@@ -7,11 +7,14 @@
 		Completed: 'badge-success',
 		Resolved: 'badge-success',
 		Open: 'badge-info',
-		'In-Progress': 'badge-info',
+		'In Progress': 'badge-info',
+		'Under Review': 'badge-info',
 		Pending: 'badge-warning',
-		'On Hold': 'badge-warning',
-		Suspended: 'badge-error'
+		Suspended: 'badge-error',
+		Rejected: 'badge-error',
+		Failed: 'badge-error',
+		Cancelled: 'badge-error'
 	};
 </script>
 
-<span class="badge badge-soft {tone[value ?? ''] ?? ''}">{value?.replace('-P', ' p')}</span>
+<span class="badge badge-soft {tone[value ?? ''] ?? ''}">{value}</span>

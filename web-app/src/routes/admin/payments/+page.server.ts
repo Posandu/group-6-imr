@@ -1,31 +1,22 @@
-import { assignment, client, d, date, freelancer, money, project } from '#lib/server/demo.ts';
+import { date, money } from '#lib/format.ts';
+import { listPayments, totalFees } from '#lib/server/controllers/admin/payments.ts';
 import type { Actions, PageServerLoad } from './$types';
 
-export const load: PageServerLoad = () => {
+export const load: PageServerLoad = async () => {
+	const [fees, payments] = await Promise.all([totalFees(), listPayments()]);
 	return {
-		fees: money(
-			d.payments
-				.filter((p) => p.payment_status === 'Completed')
-				.reduce((s, p) => s + p.platform_fee, 0)
-		),
-		payments: d.payments
-			.toSorted((a, b) => b.transaction_date.localeCompare(a.transaction_date))
-			.map((p) => {
-				const a = assignment(p.assignment_id)!;
-				const pr = project(a.project_id)!;
-				const c = client(pr.client_id);
-				return {
-					id: p.payment_id,
-					project: pr.title,
-					client: c.organization_name ?? c.display_name,
-					freelancer: freelancer(a.freelancer_id).full_name,
-					amount: money(p.amount),
-					fee: money(p.platform_fee),
-					method: p.payment_method,
-					date: date(p.transaction_date),
-					status: p.payment_status
-				};
-			})
+		fees: money(fees),
+		payments: payments.map((p) => ({
+			id: p.payment_id,
+			project: p.project_title,
+			client: p.client_name,
+			freelancer: p.freelancer_name,
+			amount: money(p.amount),
+			fee: money(p.platform_fee),
+			method: p.payment_method,
+			date: date(p.transaction_date),
+			status: p.payment_status
+		}))
 	};
 };
 

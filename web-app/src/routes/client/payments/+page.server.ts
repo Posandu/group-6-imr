@@ -1,31 +1,32 @@
-import { d, date, freelancer, money, paidFor, project } from '#lib/server/demo.ts';
+import { date, money } from '#lib/format.ts';
+import {
+	listClientAssignments,
+	listClientPayments
+} from '#lib/server/controllers/client/payments.ts';
 import type { Actions, PageServerLoad } from './$types';
 
-export const load: PageServerLoad = ({ locals }) => {
-	const mine = d.assignments.filter((a) => project(a.project_id)?.client_id === locals.user?.id);
+export const load: PageServerLoad = async ({ locals }) => {
+	const [assignments, payments] = await Promise.all([
+		listClientAssignments(locals.user!.id),
+		listClientPayments(locals.user!.id)
+	]);
 
 	return {
-		assignments: mine.map((a) => ({
+		assignments: assignments.map((a) => ({
 			id: a.assignment_id,
-			label: `${project(a.project_id)!.title} (${freelancer(a.freelancer_id).full_name})`,
-			outstanding: a.agreed_amount - paidFor(a.assignment_id)
+			label: `${a.project_title} (${a.freelancer_name})`,
+			outstanding: a.outstanding_amount
 		})),
-		payments: d.payments
-			.filter((p) => mine.some((a) => a.assignment_id === p.assignment_id))
-			.toSorted((a, b) => b.transaction_date.localeCompare(a.transaction_date))
-			.map((p) => {
-				const a = mine.find((x) => x.assignment_id === p.assignment_id)!;
-				return {
-					id: p.payment_id,
-					project: project(a.project_id)!.title,
-					freelancer: freelancer(a.freelancer_id).full_name,
-					amount: money(p.amount),
-					method: p.payment_method,
-					date: date(p.transaction_date),
-					outstanding: money(a.agreed_amount - paidFor(a.assignment_id)),
-					status: p.payment_status
-				};
-			})
+		payments: payments.map((p) => ({
+			id: p.payment_id,
+			project: p.project_title,
+			freelancer: p.freelancer_name,
+			amount: money(p.amount),
+			method: p.payment_method,
+			date: date(p.transaction_date),
+			outstanding: money(p.outstanding_amount),
+			status: p.payment_status
+		}))
 	};
 };
 

@@ -54,3 +54,11 @@ export const topClients = () =>
 		FROM vw_ClientProjectSummary
 		WHERE total_spent > 0
 		ORDER BY total_spent DESC`);
+
+export const serviceReport = () =>
+	query(`
+		SELECT service_id, service_title, category_name, freelancer_name, base_price,
+		       projects_ordered, projects_completed, total_revenue, platform_revenue
+		FROM vw_AIServiceReport
+		WHERE is_active = 1
+		ORDER BY total_revenue DESC, projects_ordered DESC`);

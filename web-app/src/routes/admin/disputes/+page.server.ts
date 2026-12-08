@@ -1,5 +1,5 @@
 import { date } from '#lib/format.ts';
-import { listDisputes } from '#lib/server/controllers/admin/disputes.ts';
+import { listDisputes, resolveDispute } from '#lib/server/controllers/admin/disputes.ts';
 import type { Actions, PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async () => {
@@ -20,5 +20,8 @@ export const load: PageServerLoad = async () => {
 };
 
 export const actions: Actions = {
-	resolve: () => {}
+	resolve: async ({ request, locals }) => {
+		const form = await request.formData();
+		await resolveDispute(Number(form.get('id')), locals.user!.id);
+	}
 };

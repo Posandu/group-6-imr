@@ -4,6 +4,7 @@ import {
 	projectsByCategory,
 	projectsByStatus,
 	revenueReport,
+	serviceReport,
 	topClients,
 	topFreelancers
 } from '#lib/server/controllers/manager/reports.ts';
@@ -30,12 +31,13 @@ export const load: PageServerLoad = async () => {
 	);
 	const end = new Date(Date.UTC(last.getUTCFullYear(), last.getUTCMonth() + 1, 0));
 
-	const [report, byStatus, byCategory, freelancers, clients] = await Promise.all([
+	const [report, byStatus, byCategory, freelancers, clients, services] = await Promise.all([
 		revenueReport(months[0], end),
 		projectsByStatus(),
 		projectsByCategory(),
 		topFreelancers(),
-		topClients()
+		topClients(),
+		serviceReport()
 	]);
 
 	const feeFor = (m: Date) =>
@@ -68,6 +70,17 @@ export const load: PageServerLoad = async () => {
 			(r) => money(r.n) + (r.avg_rating != null ? ` · ★ ${r.avg_rating.toFixed(1)}` : '')
 		),
 		popularAreas: ranked(byCategory, (r) => `${r.n} project${r.n === 1 ? '' : 's'}`),
-		topClients: ranked(clients, (r) => money(r.n))
+		topClients: ranked(clients, (r) => money(r.n)),
+		services: services.map((s) => ({
+			id: s.service_id,
+			title: s.service_title,
+			category: s.category_name,
+			freelancer: s.freelancer_name,
+			price: money(s.base_price),
+			ordered: s.projects_ordered,
+			completed: s.projects_completed,
+			revenue: money(s.total_revenue),
+			fees: money(s.platform_revenue)
+		}))
 	};
 };

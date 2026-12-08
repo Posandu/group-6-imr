@@ -16,3 +16,13 @@ export const listDisputes = () =>
 		JOIN [USER] cu       ON cu.user_id = pr.client_id
 		LEFT JOIN [USER] hb  ON hb.user_id = d.handled_by
 		ORDER BY d.created_at DESC`);
+
+// trg_DisputeResolved fills in resolved_at
+export const resolveDispute = (disputeId: number, staffId: number) =>
+	query(
+		`
+		UPDATE DISPUTE
+		SET dispute_status = 'Resolved', handled_by = ISNULL(handled_by, @staffId)
+		WHERE dispute_id = @disputeId AND dispute_status IN ('Open', 'Under Review')`,
+		{ disputeId, staffId }
+	);

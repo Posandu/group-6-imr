@@ -50,3 +50,20 @@ export async function hasApplied(projectId: number, freelancerId: number) {
 	);
 	return row.n > 0;
 }
+
+// only open projects take proposals, UQ_PROPOSAL_project_freelancer stops duplicates
+export const submitProposal = (
+	projectId: number,
+	freelancerId: number,
+	bid: number,
+	days: number,
+	coverLetter: string
+) =>
+	query(
+		`
+		INSERT INTO PROPOSAL (cover_letter, bid_amount, estimated_days, project_id, freelancer_id)
+		SELECT @coverLetter, @bid, @days, project_id, @freelancerId
+		FROM PROJECT
+		WHERE project_id = @projectId AND project_status = 'Open'`,
+		{ projectId, freelancerId, bid, days, coverLetter }
+	);

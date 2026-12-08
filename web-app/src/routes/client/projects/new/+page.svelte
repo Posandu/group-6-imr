@@ -1,7 +1,7 @@
 <script lang="ts">
 	import type { PageProps } from './$types';
 
-	let { data }: PageProps = $props();
+	let { data, form }: PageProps = $props();
 </script>
 
 <div class="page-header">
@@ -25,22 +25,58 @@
 				</select>
 			</div>
 			<div>
-				<label class="label" for="budget">Budget ($)</label>
-				<input id="budget" name="budget" type="number" min="0" step="0.01" class="input" required />
-			</div>
-			<div>
 				<label class="label" for="deadline">Deadline</label>
 				<input id="deadline" name="deadline" type="date" class="input" required />
 			</div>
 			<div>
-				<label class="label" for="skills">Required skills</label>
-				<input id="skills" name="skills" class="input" placeholder="Python, TensorFlow" />
+				<label class="label" for="budget_min">Min budget ($)</label>
+				<input
+					id="budget_min"
+					name="budget_min"
+					type="number"
+					min="1"
+					step="0.01"
+					class="input"
+					required
+				/>
+			</div>
+			<div>
+				<label class="label" for="budget_max">Max budget ($)</label>
+				<input
+					id="budget_max"
+					name="budget_max"
+					type="number"
+					min="1"
+					step="0.01"
+					class="input"
+					required
+				/>
 			</div>
 			<div class="wide">
-				<label class="label" for="requirements">Requirements</label>
-				<textarea id="requirements" name="requirements" class="textarea" rows="8"></textarea>
+				<span class="label">Required skills</span>
+				<div class="flex flex-wrap gap-x-5 gap-y-2">
+					{#each data.skills as s (s.skill_id)}
+						<label class="flex items-center gap-2 text-sm" title={s.category_name}>
+							<input
+								type="checkbox"
+								name="skills"
+								value={s.skill_id}
+								class="checkbox checkbox-sm"
+							/>
+							{s.skill_name}
+						</label>
+					{/each}
+				</div>
+			</div>
+			<div class="wide">
+				<label class="label" for="description">Requirements</label>
+				<textarea id="description" name="description" class="textarea" rows="8" required></textarea>
 			</div>
 		</div>
+
+		{#if form?.message}
+			<p class="feedback mt-3 text-error">{form.message}</p>
+		{/if}
 
 		<div class="form-actions">
 			<button class="btn btn-primary">Post project</button>

@@ -4,7 +4,7 @@
 	let { data }: PageProps = $props();
 	const s = $derived(data.stats);
 	const lists = $derived([
-		{ title: 'Top freelancers', note: 'by agreed value', rows: data.topFreelancers },
+		{ title: 'Top freelancers', note: 'by amount earned', rows: data.topFreelancers },
 		{ title: 'Top clients', note: 'by amount paid', rows: data.topClients },
 		{ title: 'Popular AI areas', note: 'by projects posted', rows: data.popularAreas }
 	]);
@@ -90,4 +90,37 @@
 			</section>
 		{/each}
 	</div>
+
+	<section class="panel">
+		<header class="panel-header">
+			<h2>AI services</h2>
+			<p>orders and revenue per listed service</p>
+		</header>
+		<table class="table">
+			<thead>
+				<tr>
+					<th>Service</th>
+					<th>Freelancer</th>
+					<th class="num">Price</th>
+					<th class="num">Ordered</th>
+					<th class="num">Completed</th>
+					<th class="num">Revenue</th>
+				</tr>
+			</thead>
+			<tbody>
+				{#each data.services as sv (sv.id)}
+					<tr>
+						<td>{sv.title}<span class="sub">{sv.category}</span></td>
+						<td>{sv.freelancer}</td>
+						<td class="num">{sv.price}</td>
+						<td class="num">{sv.ordered}</td>
+						<td class="num">{sv.completed}</td>
+						<td class="num">{sv.revenue}<span class="sub">{sv.fees} fees</span></td>
+					</tr>
+				{:else}
+					<tr><td colspan="6" class="empty">No services listed</td></tr>
+				{/each}
+			</tbody>
+		</table>
+	</section>
 </div>

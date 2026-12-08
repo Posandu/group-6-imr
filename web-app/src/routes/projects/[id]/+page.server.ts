@@ -1,6 +1,11 @@
 import { error, fail } from '@sveltejs/kit';
 import { budget, date } from '#lib/format.ts';
-import { getProject, hasApplied, listProjectSkills } from '#lib/server/controllers/projects.ts';
+import {
+	getProject,
+	hasApplied,
+	listProjectSkills,
+	submitProposal
+} from '#lib/server/controllers/projects.ts';
 import type { Actions, PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ params, locals }) => {
@@ -31,8 +36,16 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 };
 
 export const actions: Actions = {
-	submitProposal: ({ locals }) => {
+	submitProposal: async ({ request, params, locals }) => {
 		if (locals.user?.role !== 'freelancer') return fail(403);
+		const form = await request.formData();
+		const bid = Number(form.get('bid'));
+		const days = Number(form.get('timeline'));
+		const note = String(form.get('note') ?? '').trim();
+		if (!(bid > 0) || !(days > 0) || !note)
+			return fail(400, { message: 'Bid, days and a cover note are required' });
+
+		await submitProposal(Number(params.id), locals.user.id, bid, days, note);
 		return { success: true };
 	}
 };

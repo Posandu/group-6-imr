@@ -74,12 +74,14 @@
 						</div>
 
 						<label class="label" for="note">Cover note</label>
-						<textarea id="note" name="note" class="textarea" rows="5"></textarea>
+						<textarea id="note" name="note" class="textarea" rows="5" required></textarea>
 
 						<div class="form-actions">
 							<button class="btn btn-primary">Send proposal</button>
 							{#if form?.success}
 								<span class="feedback text-success">Proposal sent</span>
+							{:else if form?.message}
+								<span class="feedback text-error">{form.message}</span>
 							{/if}
 						</div>
 					</fieldset>

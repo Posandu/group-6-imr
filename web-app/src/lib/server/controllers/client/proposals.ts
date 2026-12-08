@@ -1,4 +1,4 @@
-import { query } from '../../db.ts';
+import { procedure, query } from '../../db.ts';
 
 export async function getClientProject(projectId: number, clientId: number) {
 	const [row] = await query(
@@ -38,4 +38,37 @@ export async function assignmentToReview(projectId: number, clientId: number) {
 		{ projectId, clientId }
 	);
 	return row?.assignment_id ?? null;
+}
+
+// freelancers whose skills match the project, from sp_FindFreelancersBySkills
+export const suggestedFreelancers = (projectId: number) =>
+	procedure<{
+		freelancer_id: number;
+		full_name: string;
+		hourly_rate: number | null;
+		experience_years: number;
+		avg_rating: number | null;
+		skills_matched: number;
+	}>('sp_FindFreelancersBySkills', { project_id: projectId });
+
+// trg_Assignment_AfterInsert then accepts this proposal, rejects the rest
+// and moves the project to In Progress
+export async function hireProposal(proposalId: number, clientId: number) {
+	const [row] = await query<{ n: number }>(
+		`
+		DECLARE @before INT = (SELECT COUNT(*) FROM ASSIGNMENT WHERE proposal_id = @proposalId);
+
+		INSERT INTO ASSIGNMENT (agreed_amount, end_date, proposal_id)
+		SELECT p.bid_amount, DATEADD(DAY, p.estimated_days, CAST(GETDATE() AS DATE)), p.proposal_id
+		FROM PROPOSAL p
+		JOIN PROJECT pr ON pr.project_id = p.project_id
+		WHERE p.proposal_id = @proposalId
+		  AND pr.client_id = @clientId
+		  AND pr.project_status = 'Open'
+		  AND p.proposal_status = 'Pending';
+
+		SELECT COUNT(*) - @before AS n FROM ASSIGNMENT WHERE proposal_id = @proposalId;`,
+		{ proposalId, clientId }
+	);
+	return row.n > 0;
 }

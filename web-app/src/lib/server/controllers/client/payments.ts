@@ -28,3 +28,31 @@ export const listClientPayments = (clientId: number) =>
 		ORDER BY pay.transaction_date DESC`,
 		{ clientId }
 	);
+
+// trg_Payment_InsteadOfInsert adds the 10% fee (fn_PlatformFee) or skips the
+// payment if it's more than what's owed. trg_CompleteAssignment completes the
+// assignment once it's fully paid, then trg_Assignment_AfterUpdate completes the
+// project. Returns false if the payment was skipped.
+export async function makePayment(
+	assignmentId: number,
+	clientId: number,
+	amount: number,
+	method: string
+) {
+	const [row] = await query<{ saved: number }>(
+		`
+		DECLARE @before INT = (SELECT COUNT(*) FROM PAYMENT WHERE assignment_id = @assignmentId);
+
+		INSERT INTO PAYMENT (amount, payment_method, payment_status, assignment_id)
+		SELECT @amount, @method, 'Completed', a.assignment_id
+		FROM ASSIGNMENT a
+		JOIN PROPOSAL p ON p.proposal_id = a.proposal_id
+		JOIN PROJECT pr ON pr.project_id = p.project_id
+		WHERE a.assignment_id = @assignmentId AND pr.client_id = @clientId;
+
+		SELECT CASE WHEN COUNT(*) > @before THEN 1 ELSE 0 END AS saved
+		FROM PAYMENT WHERE assignment_id = @assignmentId;`,
+		{ assignmentId, clientId, amount, method }
+	);
+	return row.saved === 1;
+}

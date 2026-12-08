@@ -16,6 +16,8 @@
 
 {#if form?.success}
 	<div class="mb-5 alert alert-soft alert-success">Freelancer selected</div>
+{:else if form?.message}
+	<div class="mb-5 alert alert-soft alert-error">{form.message}</div>
 {/if}
 
 <section class="panel">
@@ -53,3 +55,33 @@
 		</tbody>
 	</table>
 </section>
+
+{#if data.open}
+	<section class="panel mt-5">
+		<header class="panel-header">
+			<h2>Suggested freelancers</h2>
+			<p>matching the required skills</p>
+		</header>
+		<table class="table">
+			<thead>
+				<tr><th>Freelancer</th><th class="num">Skills matched</th><th class="num">Rate</th></tr>
+			</thead>
+			<tbody>
+				{#each data.suggested as f (f.id)}
+					<tr>
+						<td>
+							{f.name}
+							<span class="sub">
+								{f.experience} yrs · {f.rating ? `★ ${f.rating}` : 'No reviews yet'}
+							</span>
+						</td>
+						<td class="num">{f.matched}</td>
+						<td class="num">{f.rate}</td>
+					</tr>
+				{:else}
+					<tr><td colspan="3" class="empty">No freelancers with these skills</td></tr>
+				{/each}
+			</tbody>
+		</table>
+	</section>
+{/if}

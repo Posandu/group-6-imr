@@ -1,7 +1,9 @@
+import { fail } from '@sveltejs/kit';
 import { date, money } from '#lib/format.ts';
 import {
 	listClientAssignments,
-	listClientPayments
+	listClientPayments,
+	makePayment
 } from '#lib/server/controllers/client/payments.ts';
 import type { Actions, PageServerLoad } from './$types';
 
@@ -31,7 +33,19 @@ export const load: PageServerLoad = async ({ locals }) => {
 };
 
 export const actions: Actions = {
-	default: () => {
+	default: async ({ request, locals }) => {
+		const form = await request.formData();
+		const amount = Number(form.get('amount'));
+		const method = String(form.get('method'));
+		if (!(amount > 0)) return fail(400, { message: 'Enter an amount' });
+
+		const saved = await makePayment(
+			Number(form.get('assignment')),
+			locals.user!.id,
+			amount,
+			method
+		);
+		if (!saved) return fail(400, { message: "Not saved, it's more than the amount still owed" });
 		return { success: true };
 	}
 };

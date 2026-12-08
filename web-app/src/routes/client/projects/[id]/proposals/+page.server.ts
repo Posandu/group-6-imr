@@ -1,9 +1,11 @@
-import { error } from '@sveltejs/kit';
+import { error, fail } from '@sveltejs/kit';
 import { date, money, rating } from '#lib/format.ts';
 import {
 	assignmentToReview,
 	getClientProject,
-	listProposals
+	hireProposal,
+	listProposals,
+	suggestedFreelancers
 } from '#lib/server/controllers/client/proposals.ts';
 import type { Actions, PageServerLoad } from './$types';
 
@@ -13,9 +15,10 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 	const p = await getClientProject(id, clientId);
 	if (!p) error(404, 'Project not found');
 
-	const [proposals, reviewAssignment] = await Promise.all([
+	const [proposals, reviewAssignment, suggested] = await Promise.all([
 		listProposals(id),
-		assignmentToReview(id, clientId)
+		assignmentToReview(id, clientId),
+		suggestedFreelancers(id)
 	]);
 
 	return {
@@ -32,12 +35,23 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 			note: pr.cover_letter,
 			submitted: date(pr.submitted_at),
 			status: pr.proposal_status
+		})),
+		suggested: suggested.map((f) => ({
+			id: f.freelancer_id,
+			name: f.full_name,
+			rate: f.hourly_rate == null ? '–' : money(f.hourly_rate) + '/h',
+			experience: f.experience_years,
+			rating: rating(f.avg_rating),
+			matched: f.skills_matched
 		}))
 	};
 };
 
 export const actions: Actions = {
-	select: () => {
+	select: async ({ request, locals }) => {
+		const form = await request.formData();
+		const hired = await hireProposal(Number(form.get('proposal')), locals.user!.id);
+		if (!hired) return fail(400, { message: 'That proposal can no longer be accepted' });
 		return { success: true };
 	}
 };

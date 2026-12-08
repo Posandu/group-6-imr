@@ -27,7 +27,7 @@
 						{#if x.resolved}<span class="sub">{x.resolved}</span>{/if}
 					</td>
 					<td class="num">
-						{#if x.status === 'Open'}
+						{#if x.status === 'Open' || x.status === 'Under Review'}
 							<form method="POST" action="?/resolve">
 								<input type="hidden" name="id" value={x.id} />
 								<button class="btn btn-primary btn-sm">Resolve</button>

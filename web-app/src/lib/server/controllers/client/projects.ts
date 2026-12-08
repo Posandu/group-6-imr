@@ -1,4 +1,4 @@
-import { query } from '../../db.ts';
+import { procedure, query } from '../../db.ts';
 
 export const listClientProjects = (clientId: number) =>
 	query(
@@ -10,3 +10,34 @@ export const listClientProjects = (clientId: number) =>
 		ORDER BY p.posted_at DESC`,
 		{ clientId }
 	);
+
+export const listSkills = () =>
+	query<{ skill_id: number; skill_name: string; category_name: string }>(`
+		SELECT s.skill_id, s.skill_name, c.category_name
+		FROM AI_SKILL s
+		JOIN AI_CATEGORY c ON c.category_id = s.category_id
+		ORDER BY c.category_name, s.skill_name`);
+
+// sp_RegisterProject adds the project and its skills in one transaction
+export async function registerProject(p: {
+	clientId: number;
+	categoryId: number;
+	title: string;
+	description: string;
+	budgetMin: number;
+	budgetMax: number;
+	deadline: string;
+	skillIds: number[];
+}) {
+	const [row] = await procedure<{ project_id: number }>('sp_RegisterProject', {
+		client_id: p.clientId,
+		category_id: p.categoryId,
+		title: p.title,
+		description: p.description,
+		budget_min: p.budgetMin,
+		budget_max: p.budgetMax,
+		deadline: p.deadline,
+		skill_ids: p.skillIds.join(',')
+	});
+	return row.project_id;
+}

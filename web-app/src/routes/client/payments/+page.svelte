@@ -48,10 +48,19 @@
 			<label class="label" for="amount">Amount ($)</label>
 			<input id="amount" name="amount" type="number" min="0" step="0.01" class="input" required />
 
+			<label class="label" for="method">Method</label>
+			<select id="method" name="method" class="select">
+				{#each ['Card', 'Bank Transfer', 'PayPal', 'Wallet'] as m (m)}
+					<option>{m}</option>
+				{/each}
+			</select>
+
 			<div class="form-actions">
 				<button class="btn btn-primary">Pay</button>
 				{#if form?.success}
 					<span class="feedback text-success">Payment recorded</span>
+				{:else if form?.message}
+					<span class="feedback text-error">{form.message}</span>
 				{/if}
 			</div>
 		</fieldset>

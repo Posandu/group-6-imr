@@ -15,17 +15,17 @@ const ACCOUNTS = `
 	LEFT JOIN ADMIN_STAFF a ON a.user_id = u.user_id
 	WHERE u.account_status = 'Active'`;
 
-export const listAccounts = () => query<Account>(`${ACCOUNTS} ORDER BY u.user_type, u.user_id`);
-
 export async function findAccount(email: string) {
 	const [row] = await query<Account>(`${ACCOUNTS} AND u.email = @email`, { email });
 	return row;
 }
 
-export async function registerUser(name: string, email: string, passwordHash: string, role: Role) {
-	const type = role === 'freelancer' ? 'Freelancer' : role === 'client' ? 'Client' : 'Admin';
-	const access = role === 'manager' ? 'Manager' : 'Staff';
-
+export async function registerUser(
+	name: string,
+	email: string,
+	passwordHash: string,
+	role: 'freelancer' | 'client'
+) {
 	const [row] = await query<{ id: number }>(
 		`
 		SET XACT_ABORT ON;
@@ -38,17 +38,22 @@ export async function registerUser(name: string, email: string, passwordHash: st
 
 		IF @type = 'Freelancer'
 			INSERT INTO FREELANCER (user_id) VALUES (@id);
-		ELSE IF @type = 'Client'
+		ELSE
 			INSERT INTO CLIENT (user_id, client_type, display_name, country)
 			VALUES (@id, 'Individual', @name, 'Sri Lanka');
-		ELSE
-			INSERT INTO ADMIN_STAFF (user_id, department, access_level)
-			VALUES (@id, 'General', @access);
 
 		COMMIT TRANSACTION;
 
 		SELECT @id AS id;`,
-		{ name, email, hash: passwordHash, type, access }
+		{ name, email, hash: passwordHash, type: role === 'freelancer' ? 'Freelancer' : 'Client' }
 	);
 	return row.id;
+}
+
+export async function isActive(userId: number) {
+	const [row] = await query(
+		`SELECT 1 AS ok FROM [USER] WHERE user_id = @userId AND account_status = 'Active'`,
+		{ userId }
+	);
+	return !!row;
 }

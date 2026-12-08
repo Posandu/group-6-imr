@@ -1,6 +1,5 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
-	import { roles } from '#lib/roles.ts';
 	import type { PageProps } from './$types';
 
 	let { form }: PageProps = $props();
@@ -23,10 +22,9 @@
 			<input id="password" name="password" type="password" class="input" required />
 
 			<label class="label" for="role">I am a</label>
-			<select id="role" name="role" class="select capitalize">
-				{#each roles as role (role)}
-					<option value={role}>{role}</option>
-				{/each}
+			<select id="role" name="role" class="select">
+				<option value="freelancer">Freelancer</option>
+				<option value="client">Client</option>
 			</select>
 
 			{#if form?.message}

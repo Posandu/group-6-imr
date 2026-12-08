@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { enhance } from '$app/forms';
 	import { roles } from '#lib/roles.ts';
 	import type { PageProps } from './$types';
 
@@ -10,7 +11,7 @@
 </div>
 
 <div class="grid items-start gap-5 lg:grid-cols-2">
-	<form method="POST" class="panel">
+	<form method="POST" class="panel" use:enhance>
 		<header class="panel-header"><h2>Your account</h2></header>
 		<fieldset class="panel-body fieldset">
 			<label class="label" for="email">Email</label>
@@ -37,7 +38,7 @@
 		</fieldset>
 	</form>
 
-	<form method="POST" class="panel">
+	<form method="POST" class="panel" use:enhance>
 		<header class="panel-header">
 			<h2>Demo accounts</h2>
 			<div class="actions"><span class="count">{data.accounts.length}</span></div>

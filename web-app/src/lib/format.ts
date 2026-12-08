@@ -1,5 +1,9 @@
 export const money = (n: number | null) =>
-	'$' + (n ?? 0).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+	'Rs. ' +
+	(n ?? 0).toLocaleString('en-US', {
+		minimumFractionDigits: (n ?? 0) % 1 ? 2 : 0,
+		maximumFractionDigits: 2
+	});
 
 export const budget = (min: number, max: number) => `${money(min)} – ${money(max)}`;
 

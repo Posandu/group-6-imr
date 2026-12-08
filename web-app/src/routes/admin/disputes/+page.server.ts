@@ -1,5 +1,5 @@
 import { date } from '#lib/format.ts';
-import { listDisputes, resolveDispute } from '#lib/server/controllers/admin/disputes.ts';
+import { listDisputes, setDisputeStatus } from '#lib/server/controllers/admin/disputes.ts';
 import type { Actions, PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async () => {
@@ -11,7 +11,7 @@ export const load: PageServerLoad = async () => {
 			against: x.against_name,
 			project: x.project_title,
 			reason: x.reason,
-			handledBy: x.handled_by_name ?? 'Unassigned',
+			handledBy: x.handled_by_name,
 			opened: date(x.created_at),
 			resolved: date(x.resolved_at),
 			status: x.dispute_status
@@ -19,9 +19,15 @@ export const load: PageServerLoad = async () => {
 	};
 };
 
-export const actions: Actions = {
-	resolve: async ({ request, locals }) => {
+const act =
+	(status: 'Under Review' | 'Resolved' | 'Rejected') =>
+	async ({ request, locals }: { request: Request; locals: App.Locals }) => {
 		const form = await request.formData();
-		await resolveDispute(Number(form.get('id')), locals.user!.id);
-	}
+		await setDisputeStatus(Number(form.get('id')), locals.user!.id, status);
+	};
+
+export const actions: Actions = {
+	review: act('Under Review'),
+	resolve: act('Resolved'),
+	reject: act('Rejected')
 };

@@ -1,5 +1,6 @@
 <script lang="ts">
 	import Status from '#lib/components/Status.svelte';
+	import { enhance } from '$app/forms';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -13,7 +14,7 @@
 <section class="panel">
 	<table class="table">
 		<thead>
-			<tr><th>Project</th><th class="num">Bid</th><th>Sent</th><th>Status</th></tr>
+			<tr><th>Project</th><th class="num">Bid</th><th>Sent</th><th>Status</th><th></th></tr>
 		</thead>
 		<tbody>
 			{#each data.proposals as p (p.id)}
@@ -22,9 +23,23 @@
 					<td class="num">{p.bid}<span class="sub">{p.days} days</span></td>
 					<td>{p.submitted}</td>
 					<td><Status value={p.status} /></td>
+					<td class="num">
+						{#if p.status === 'Pending'}
+							<form method="POST" action="?/withdraw" use:enhance>
+								<input type="hidden" name="id" value={p.id} />
+								<button
+									class="btn btn-ghost btn-sm"
+									onclick={(e) =>
+										!confirm(`Withdraw your proposal for ${p.project}?`) && e.preventDefault()}
+								>
+									Withdraw
+								</button>
+							</form>
+						{/if}
+					</td>
 				</tr>
 			{:else}
-				<tr><td colspan="4" class="empty">You haven't sent any proposals yet</td></tr>
+				<tr><td colspan="5" class="empty">You haven't sent any proposals yet</td></tr>
 			{/each}
 		</tbody>
 	</table>

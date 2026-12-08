@@ -1,4 +1,6 @@
 <script lang="ts">
+	import DisputePanel from '#lib/components/DisputePanel.svelte';
+	import DueBadge from '#lib/components/DueBadge.svelte';
 	import Status from '#lib/components/Status.svelte';
 	import type { PageProps } from './$types';
 
@@ -31,7 +33,7 @@
 		</div>
 		<div>
 			<dt>Due</dt>
-			<dd>{a.end}</dd>
+			<dd>{a.end} <DueBadge days={a.daysLeft} status={a.status} /></dd>
 		</div>
 	</dl>
 </section>
@@ -61,15 +63,12 @@
 	</section>
 
 	{#if a.status === 'Active'}
-		<form method="POST" action="?/complete" class="panel">
-			<header class="panel-header"><h2>Finish the work</h2></header>
-			<div class="panel-body">
-				<p class="muted mb-4">
-					Mark the assignment as completed once you've delivered everything to {a.client}.
-				</p>
-				<button class="btn btn-primary">Mark as completed</button>
-			</div>
-		</form>
+		<section class="panel">
+			<header class="panel-header"><h2>In progress</h2></header>
+			<p class="panel-body muted">
+				Once you've delivered the work, {a.client} approves it and the assignment is completed.
+			</p>
+		</section>
 	{:else if a.status === 'Completed' && !data.reviewed}
 		<section class="panel">
 			<header class="panel-header"><h2>Finished</h2></header>
@@ -79,4 +78,8 @@
 			</div>
 		</section>
 	{/if}
+</div>
+
+<div class="mt-5">
+	<DisputePanel disputes={data.disputes} sent={form?.disputeSent} message={form?.disputeMessage} />
 </div>

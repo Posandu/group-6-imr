@@ -26,7 +26,7 @@
 			{#each data.freelancers as f (f.id)}
 				<tr>
 					<td class="max-w-sm">
-						{f.name}
+						<a href="/freelancers/{f.id}" class="link">{f.name}</a>
 						<span class="sub">{f.experience} yrs · {f.bio}</span>
 					</td>
 					<td>

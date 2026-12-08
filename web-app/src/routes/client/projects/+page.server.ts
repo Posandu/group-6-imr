@@ -1,10 +1,15 @@
-import { budget, date } from '#lib/format.ts';
+import { budget, date, money } from '#lib/format.ts';
+import { clientSummary } from '#lib/server/controllers/dashboards.ts';
 import { listClientProjects } from '#lib/server/controllers/client/projects.ts';
 import type { PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ locals }) => {
-	const projects = await listClientProjects(locals.user!.id);
+	const [projects, s] = await Promise.all([
+		listClientProjects(locals.user!.id),
+		clientSummary(locals.user!.id)
+	]);
 	return {
+		summary: { ...s, total_spent: money(s.total_spent) },
 		projects: projects.map((p) => ({
 			id: p.project_id,
 			title: p.title,

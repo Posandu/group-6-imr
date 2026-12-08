@@ -1,5 +1,7 @@
 <script lang="ts">
+	import { enhance } from '$app/forms';
 	import Status from '#lib/components/Status.svelte';
+	import { money } from '#lib/format.ts';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
@@ -34,18 +36,18 @@
 		</table>
 	</section>
 
-	<form method="POST" class="panel">
+	<form method="POST" class="panel" use:enhance>
 		<header class="panel-header"><h2>Make a payment</h2></header>
 		<fieldset class="panel-body fieldset">
 			<label class="label" for="assignment">Assignment</label>
 			<select id="assignment" name="assignment" class="select" required>
 				<option value="" disabled selected>Choose an assignment</option>
 				{#each data.assignments.filter((a) => a.outstanding > 0) as a (a.id)}
-					<option value={a.id}>{a.label} · ${a.outstanding} outstanding</option>
+					<option value={a.id}>{a.label} · {money(a.outstanding)} outstanding</option>
 				{/each}
 			</select>
 
-			<label class="label" for="amount">Amount ($)</label>
+			<label class="label" for="amount">Amount (Rs.)</label>
 			<input id="amount" name="amount" type="number" min="0" step="0.01" class="input" required />
 
 			<label class="label" for="method">Method</label>

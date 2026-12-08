@@ -1,4 +1,5 @@
 <script lang="ts">
+	import DueBadge from '#lib/components/DueBadge.svelte';
 	import Status from '#lib/components/Status.svelte';
 	import type { PageProps } from './$types';
 
@@ -7,6 +8,29 @@
 
 <div class="page-header">
 	<h1>Assignments</h1>
+</div>
+
+<div class="stats">
+	<div class="stat">
+		<div class="stat-title">Active work</div>
+		<div class="stat-value">{data.summary.active}</div>
+		<div class="stat-desc">{data.summary.completed} completed</div>
+	</div>
+	<div class="stat">
+		<div class="stat-title">Earned</div>
+		<div class="stat-value">{data.summary.earned}</div>
+		<div class="stat-desc">after platform fees</div>
+	</div>
+	<div class="stat">
+		<div class="stat-title">Proposals</div>
+		<div class="stat-value">{data.summary.pending}</div>
+		<div class="stat-desc">pending of {data.summary.sent} sent</div>
+	</div>
+	<div class="stat">
+		<div class="stat-title">Rating</div>
+		<div class="stat-value">{data.summary.rating ? `★ ${data.summary.rating}` : '–'}</div>
+		<div class="stat-desc"><a href="/freelancer/profile" class="link">See reviews</a></div>
+	</div>
 </div>
 
 <section class="panel">
@@ -21,7 +45,7 @@
 						<a href="/freelancer/assignments/{a.id}">{a.project}</a>
 						<span class="sub">{a.client}</span>
 					</td>
-					<td>{a.due}</td>
+					<td>{a.due} <DueBadge days={a.daysLeft} status={a.status} /></td>
 					<td>
 						<progress class="progress w-32" value={a.paidPercent} max="100"></progress>
 						<span class="sub">{a.paidPercent}% of {a.amount}</span>

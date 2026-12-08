@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { enhance } from '$app/forms';
 	import Status from '#lib/components/Status.svelte';
 	import type { PageProps } from './$types';
 
@@ -31,14 +32,27 @@
 				<dt>Client</dt>
 				<dd>{p.client}</dd>
 			</div>
+			{#if p.service}
+				<div>
+					<dt>Requested service</dt>
+					<dd>
+						{p.service.title}
+						<span class="sub">
+							by <a href="/freelancers/{p.service.freelancerId}" class="link">
+								{p.service.freelancer}
+							</a>
+						</span>
+					</dd>
+				</div>
+			{/if}
 		</dl>
 		<div class="panel-body">
 			<h2>Brief</h2>
 			<p class="prose-block">{p.description}</p>
 			<h2>Required skills</h2>
 			<div class="tags">
-				{#each p.skills as s (s)}
-					<span class="badge badge-soft">{s}</span>
+				{#each p.skills as s (s.name)}
+					<span class="badge badge-soft">{s.name}<span class="opacity-60">· {s.level}</span></span>
 				{:else}
 					<p class="muted">No skills listed</p>
 				{/each}
@@ -52,11 +66,11 @@
 			{#if data.alreadyApplied}
 				<p class="panel-body muted">You have already sent a proposal for this project.</p>
 			{:else}
-				<form method="POST" action="?/submitProposal">
+				<form method="POST" action="?/submitProposal" use:enhance>
 					<fieldset class="panel-body fieldset">
 						<div class="field-row">
 							<div>
-								<label class="label" for="bid">Bid ($)</label>
+								<label class="label" for="bid">Bid (Rs.)</label>
 								<input
 									id="bid"
 									name="bid"

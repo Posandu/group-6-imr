@@ -1,6 +1,9 @@
 import { date, money } from '#lib/format.ts';
-import { listFreelancerProposals } from '#lib/server/controllers/freelancer/proposals.ts';
-import type { PageServerLoad } from './$types';
+import {
+	listFreelancerProposals,
+	withdrawProposal
+} from '#lib/server/controllers/freelancer/proposals.ts';
+import type { Actions, PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ locals }) => {
 	const proposals = await listFreelancerProposals(locals.user!.id);
@@ -15,4 +18,11 @@ export const load: PageServerLoad = async ({ locals }) => {
 			status: p.proposal_status
 		}))
 	};
+};
+
+export const actions: Actions = {
+	withdraw: async ({ request, locals }) => {
+		const form = await request.formData();
+		await withdrawProposal(Number(form.get('id')), locals.user!.id);
+	}
 };

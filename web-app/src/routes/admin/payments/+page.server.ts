@@ -2,15 +2,25 @@ import { fail } from '@sveltejs/kit';
 import { date, money } from '#lib/format.ts';
 import {
 	listPayments,
-	setPaymentStatus,
-	totalFees
+	paymentTotals,
+	setPaymentStatus
 } from '#lib/server/controllers/admin/payments.ts';
+import { pageFrom, pagesOf } from '#lib/server/paging.ts';
 import type { Actions, PageServerLoad } from './$types';
 
-export const load: PageServerLoad = async () => {
-	const [fees, payments] = await Promise.all([totalFees(), listPayments()]);
+export const load: PageServerLoad = async ({ url }) => {
+	const q = (url.searchParams.get('q') ?? '').trim();
+	const status = url.searchParams.get('status') ?? '';
+	const page = pageFrom(url);
+	const [totals, payments] = await Promise.all([paymentTotals(), listPayments(q, status, page)]);
 	return {
-		fees: money(fees),
+		q,
+		status,
+		page,
+		pages: pagesOf(payments),
+		fees: money(totals.fees),
+		count: totals.payments,
+		attention: totals.attention,
 		payments: payments.map((p) => ({
 			id: p.payment_id,
 			project: p.project_title,

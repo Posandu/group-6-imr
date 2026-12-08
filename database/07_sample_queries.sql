@@ -18,7 +18,7 @@ SELECT project_id, title, project_status FROM PROJECT ORDER BY project_id;
 SELECT proposal_id, project_id, freelancer_id, proposal_status FROM PROPOSAL ORDER BY project_id, proposal_id;
 SELECT payment_id, assignment_id, amount, platform_fee, payment_status FROM PAYMENT ORDER BY payment_id;
 
-SELECT dbo.fn_PlatformFee(1250.00) AS fee_on_1250;
+SELECT dbo.fn_PlatformFee(250000.00) AS fee_on_250000;
 SELECT u.full_name, dbo.fn_FreelancerAvgRating(f.user_id) AS avg_rating
 FROM FREELANCER f JOIN [USER] u ON u.user_id = f.user_id;
 SELECT assignment_id, agreed_amount, dbo.fn_OutstandingAmount(assignment_id) AS outstanding
@@ -37,23 +37,23 @@ EXEC sp_RegisterProject
     @category_id = 3,
     @title       = N'Customer Email Classifier',
     @description = N'Sort incoming support emails into billing, delivery and product questions.',
-    @budget_min  = 300,
-    @budget_max  = 500,
+    @budget_min  = 60000,
+    @budget_max  = 100000,
     @deadline    = '2027-01-20',
     @skill_ids   = '5,6';
 
 SELECT project_id, project_status FROM PROJECT WHERE project_id = 13;
 SELECT proposal_id, proposal_status FROM PROPOSAL WHERE project_id = 13;
-INSERT INTO ASSIGNMENT (start_date, agreed_amount, proposal_id) VALUES ('2026-10-25', 300.00, 28);
+INSERT INTO ASSIGNMENT (start_date, agreed_amount, proposal_id) VALUES ('2026-10-25', 60000.00, 28);
 SELECT project_id, project_status FROM PROJECT WHERE project_id = 13;
 SELECT proposal_id, proposal_status FROM PROPOSAL WHERE project_id = 13;
 
 -- assignment 3 is already fully paid, so this only prints a message
-INSERT INTO PAYMENT (amount, payment_method, payment_status, assignment_id) VALUES (100, 'Card', 'Completed', 3);
+INSERT INTO PAYMENT (amount, payment_method, payment_status, assignment_id) VALUES (20000, 'Card', 'Completed', 3);
 SELECT * FROM PAYMENT WHERE assignment_id = 3;
 
--- paying the last 600 on assignment 4 completes it and its project
-INSERT INTO PAYMENT (amount, payment_method, payment_status, assignment_id) VALUES (600, 'Bank Transfer', 'Completed', 4);
+-- paying the last 120,000 on assignment 4 completes it and its project
+INSERT INTO PAYMENT (amount, payment_method, payment_status, assignment_id) VALUES (120000, 'Bank Transfer', 'Completed', 4);
 SELECT assignment_id, assignment_status, end_date FROM ASSIGNMENT WHERE assignment_id = 4;
 SELECT project_id, project_status FROM PROJECT WHERE project_id = 4;
 

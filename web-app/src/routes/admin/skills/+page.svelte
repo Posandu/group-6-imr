@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { enhance } from '$app/forms';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
@@ -26,7 +27,7 @@
 				{#each data.skills as s (s.skill_id)}
 					<tr>
 						<td>
-							<form method="POST" class="flex items-center gap-1">
+							<form method="POST" class="flex items-center gap-1" use:enhance>
 								<input type="hidden" name="id" value={s.skill_id} />
 								<input
 									name="name"
@@ -38,6 +39,8 @@
 								<button formaction="?/updateSkill" class="btn btn-ghost btn-sm">Save</button>
 								<button
 									formaction="?/deleteSkill"
+									onclick={(e) =>
+										!confirm(`Delete the skill ${s.skill_name}?`) && e.preventDefault()}
 									formnovalidate
 									class="btn btn-ghost text-error btn-sm"
 								>
@@ -53,7 +56,7 @@
 				{/each}
 			</tbody>
 		</table>
-		<form method="POST" action="?/addSkill" class="panel-footer toolbar">
+		<form method="POST" action="?/addSkill" class="panel-footer toolbar" use:enhance>
 			<input name="name" class="input flex-1" placeholder="New skill" required />
 			<select name="category" class="select w-48" required>
 				{#each data.categories as c (c.category_id)}
@@ -74,7 +77,7 @@
 				{#each data.categories as c (c.category_id)}
 					<tr>
 						<td>
-							<form method="POST" class="flex items-center gap-1">
+							<form method="POST" class="flex items-center gap-1" use:enhance>
 								<input type="hidden" name="id" value={c.category_id} />
 								<input
 									name="name"
@@ -86,6 +89,8 @@
 								<button formaction="?/updateCategory" class="btn btn-ghost btn-sm">Save</button>
 								<button
 									formaction="?/deleteCategory"
+									onclick={(e) =>
+										!confirm(`Delete the category ${c.category_name}?`) && e.preventDefault()}
 									formnovalidate
 									class="btn btn-ghost text-error btn-sm"
 								>
@@ -101,7 +106,7 @@
 				{/each}
 			</tbody>
 		</table>
-		<form method="POST" action="?/addCategory" class="panel-footer toolbar">
+		<form method="POST" action="?/addCategory" class="panel-footer toolbar" use:enhance>
 			<input name="name" class="input flex-1" placeholder="New category" required />
 			<button class="btn">Add</button>
 		</form>

@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { enhance } from '$app/forms';
+	import Pager from '#lib/components/Pager.svelte';
 	import Status from '#lib/components/Status.svelte';
 	import type { PageProps } from './$types';
 
@@ -7,6 +9,31 @@
 
 <div class="page-header">
 	<h1>Users</h1>
+</div>
+
+<div class="stats">
+	<div class="stat">
+		<div class="stat-title">Users</div>
+		<div class="stat-value">{data.summary.users}</div>
+		<div class="stat-desc">{data.summary.suspended} suspended</div>
+	</div>
+	<div class="stat">
+		<div class="stat-title">Open disputes</div>
+		<div class="stat-value">{data.summary.open_disputes}</div>
+		<div class="stat-desc"><a href="/admin/disputes" class="link">Review disputes</a></div>
+	</div>
+	<div class="stat">
+		<div class="stat-title">Pending payments</div>
+		<div class="stat-value">{data.summary.pending_payments}</div>
+		<div class="stat-desc">
+			<a href="/admin/payments?status=Pending" class="link">See payments</a>
+		</div>
+	</div>
+	<div class="stat">
+		<div class="stat-title">Open projects</div>
+		<div class="stat-value">{data.summary.open_projects}</div>
+		<div class="stat-desc"><a href="/admin/projects?status=Open" class="link">See projects</a></div>
+	</div>
 </div>
 
 {#if form?.message}
@@ -29,7 +56,19 @@
 				Clients
 			</a>
 		</div>
-		<div class="actions"><span class="count">{data.users.length} users</span></div>
+		<div class="actions">
+			<form class="toolbar">
+				{#if data.role}<input type="hidden" name="role" value={data.role} />{/if}
+				<input
+					name="q"
+					value={data.q}
+					class="input w-52 input-sm"
+					placeholder="Search name or email"
+					aria-label="Search users"
+				/>
+			</form>
+			<span class="count">{data.total} users</span>
+		</div>
 	</header>
 	<table class="table">
 		<thead>
@@ -43,14 +82,29 @@
 					<td>{u.joined}</td>
 					<td><Status value={u.status} /></td>
 					<td>
-						<form method="POST" class="flex justify-end gap-1">
+						<form method="POST" class="flex justify-end gap-1" use:enhance>
 							<input type="hidden" name="id" value={u.id} />
 							{#if u.status === 'Active'}
-								<button formaction="?/suspend" class="btn btn-sm">Suspend</button>
+								<button
+									formaction="?/suspend"
+									class="btn btn-sm"
+									onclick={(e) =>
+										!confirm(`Suspend ${u.name}? They won\'t be able to log in.`) &&
+										e.preventDefault()}
+								>
+									Suspend
+								</button>
 							{:else}
 								<button formaction="?/activate" class="btn btn-sm">Activate</button>
 							{/if}
-							<button formaction="?/delete" class="btn btn-ghost text-error btn-sm">Delete</button>
+							<button
+								formaction="?/delete"
+								class="btn btn-ghost text-error btn-sm"
+								onclick={(e) =>
+									!confirm(`Delete ${u.name}? This cannot be undone.`) && e.preventDefault()}
+							>
+								Delete
+							</button>
 						</form>
 					</td>
 				</tr>
@@ -59,4 +113,5 @@
 			{/each}
 		</tbody>
 	</table>
+	<Pager current={data.page} pages={data.pages} />
 </section>

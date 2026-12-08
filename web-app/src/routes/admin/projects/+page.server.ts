@@ -4,18 +4,29 @@ import {
 	listProposals,
 	listStatuses
 } from '#lib/server/controllers/admin/projects.ts';
+import { pageFrom, pagesOf } from '#lib/server/paging.ts';
 import type { PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ url }) => {
 	const status = url.searchParams.get('status') ?? '';
+	const q = (url.searchParams.get('q') ?? '').trim();
+	const page = pageFrom(url);
+	const ppage = pageFrom(url, 'ppage');
 	const [statuses, projects, proposals] = await Promise.all([
 		listStatuses(),
-		listProjects(status),
-		listProposals(status)
+		listProjects(status, q, page),
+		listProposals(status, q, ppage)
 	]);
 
 	return {
 		status,
+		q,
+		page,
+		pages: pagesOf(projects),
+		projectCount: projects[0]?.total ?? 0,
+		ppage,
+		ppages: pagesOf(proposals),
+		proposalCount: proposals[0]?.total ?? 0,
 		statuses: statuses.map((s) => s.project_status),
 		projects: projects.map((p) => ({
 			id: p.project_id,

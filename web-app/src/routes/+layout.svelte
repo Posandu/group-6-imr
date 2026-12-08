@@ -8,12 +8,14 @@
 	import ChartColumn from '@lucide/svelte/icons/chart-column';
 	import CreditCard from '@lucide/svelte/icons/credit-card';
 	import FolderKanban from '@lucide/svelte/icons/folder-kanban';
+	import House from '@lucide/svelte/icons/house';
 	import LogIn from '@lucide/svelte/icons/log-in';
 	import LogOut from '@lucide/svelte/icons/log-out';
 	import Menu from '@lucide/svelte/icons/menu';
 	import Scale from '@lucide/svelte/icons/scale';
 	import Search from '@lucide/svelte/icons/search';
 	import Send from '@lucide/svelte/icons/send';
+	import Sparkles from '@lucide/svelte/icons/sparkles';
 	import Tags from '@lucide/svelte/icons/tags';
 	import UserPlus from '@lucide/svelte/icons/user-plus';
 	import UserRound from '@lucide/svelte/icons/user-round';
@@ -31,6 +33,7 @@
 	const links: Record<string, Link[]> = {
 		freelancer: [
 			['/projects', 'Find projects', Search],
+			['/services', 'AI services', Sparkles],
 			['/freelancer/proposals', 'Proposals', Send],
 			['/freelancer/assignments', 'Assignments', Briefcase],
 			['/freelancer/payments', 'Payments', Wallet],
@@ -39,6 +42,7 @@
 		client: [
 			['/client/projects', 'My projects', FolderKanban],
 			['/client/freelancers', 'Freelancers', Users],
+			['/services', 'AI services', Sparkles],
 			['/client/payments', 'Payments', Wallet],
 			['/client/profile', 'Profile', UserRound]
 		],
@@ -51,7 +55,9 @@
 		],
 		manager: [['/manager/reports', 'Reports', ChartColumn]],
 		guest: [
+			['/', 'Home', House],
 			['/projects', 'Browse projects', Search],
+			['/services', 'AI services', Sparkles],
 			['/login', 'Log in', LogIn],
 			['/register', 'Register', UserPlus]
 		]
@@ -69,7 +75,7 @@
 	);
 
 	const active = (href: string) =>
-		page.url.pathname === href || page.url.pathname.startsWith(href + '/');
+		page.url.pathname === href || (href !== '/' && page.url.pathname.startsWith(href + '/'));
 </script>
 
 <svelte:head>

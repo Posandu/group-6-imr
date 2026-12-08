@@ -11,3 +11,14 @@ export const listFreelancerProposals = (freelancerId: number) =>
 		ORDER BY p.submitted_at DESC`,
 		{ freelancerId }
 	);
+
+// only pending proposals can be withdrawn
+export const withdrawProposal = (proposalId: number, freelancerId: number) =>
+	query(
+		`
+		UPDATE PROPOSAL SET proposal_status = 'Withdrawn'
+		WHERE proposal_id = @proposalId
+		  AND freelancer_id = @freelancerId
+		  AND proposal_status = 'Pending'`,
+		{ proposalId, freelancerId }
+	);

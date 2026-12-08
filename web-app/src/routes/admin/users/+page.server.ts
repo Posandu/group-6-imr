@@ -1,14 +1,23 @@
 import { fail } from '@sveltejs/kit';
 import { date } from '#lib/format.ts';
 import { sqlError } from '#lib/server/db.ts';
+import { pageFrom, pagesOf } from '#lib/server/paging.ts';
+import { adminSummary } from '#lib/server/controllers/dashboards.ts';
 import { deleteUser, listUsers, setUserStatus } from '#lib/server/controllers/admin/users.ts';
 import type { Actions, PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ url }) => {
 	const role = url.searchParams.get('role') ?? '';
-	const users = await listUsers(role);
+	const q = (url.searchParams.get('q') ?? '').trim();
+	const page = pageFrom(url);
+	const [users, summary] = await Promise.all([listUsers(role, q, page), adminSummary()]);
 	return {
+		summary,
 		role,
+		q,
+		page,
+		pages: pagesOf(users),
+		total: users[0]?.total ?? 0,
 		users: users.map((u) => ({
 			id: u.user_id,
 			name: u.full_name,

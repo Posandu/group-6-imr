@@ -23,6 +23,13 @@
 				placeholder="Skill, e.g. LangChain"
 				value={data.skill}
 			/>
+			<select name="sort" class="select w-44" value={data.sort} aria-label="Sort by">
+				<option value="newest">Newest first</option>
+				<option value="budget_high">Highest budget</option>
+				<option value="budget_low">Lowest budget</option>
+				<option value="deadline">Deadline soonest</option>
+				<option value="proposals">Most proposals</option>
+			</select>
 			<button class="btn">Filter</button>
 		</form>
 		<div class="actions"><span class="count">{data.projects.length} projects</span></div>
@@ -30,7 +37,10 @@
 
 	<table class="table">
 		<thead>
-			<tr><th>Project</th><th>Area</th><th class="num">Budget</th><th>Deadline</th></tr>
+			<tr>
+				<th>Project</th><th>Area</th><th class="num">Budget</th><th>Deadline</th>
+				<th class="num">Proposals</th>
+			</tr>
 		</thead>
 		<tbody>
 			{#each data.projects as p (p.id)}
@@ -39,9 +49,10 @@
 					<td>{p.area}</td>
 					<td class="num">{p.budget}</td>
 					<td>{p.deadline}</td>
+					<td class="num">{p.proposals}</td>
 				</tr>
 			{:else}
-				<tr><td colspan="4" class="empty">No open projects match these filters</td></tr>
+				<tr><td colspan="5" class="empty">No open projects match these filters</td></tr>
 			{/each}
 		</tbody>
 	</table>

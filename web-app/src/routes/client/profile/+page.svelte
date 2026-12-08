@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { enhance } from '$app/forms';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
@@ -8,7 +9,7 @@
 	<h1>Profile</h1>
 </div>
 
-<form method="POST" class="panel">
+<form method="POST" class="panel" use:enhance>
 	<header class="panel-header">
 		<h2>Organization</h2>
 		<div class="actions"><span class="count">{data.profile?.client_type}</span></div>

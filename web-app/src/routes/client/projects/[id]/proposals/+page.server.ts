@@ -1,8 +1,13 @@
 import { error, fail } from '@sveltejs/kit';
 import { date, money, rating } from '#lib/format.ts';
+import { disputeAction, disputeRows } from '#lib/server/dispute-action.ts';
+import { listAssignmentDisputes } from '#lib/server/controllers/disputes.ts';
 import {
+	approveAssignment,
 	assignmentToReview,
+	cancelProject,
 	getClientProject,
+	getProjectAssignment,
 	hireProposal,
 	listProposals,
 	suggestedFreelancers
@@ -15,19 +20,35 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 	const p = await getClientProject(id, clientId);
 	if (!p) error(404, 'Project not found');
 
-	const [proposals, reviewAssignment, suggested] = await Promise.all([
+	const [proposals, reviewAssignment, suggested, a] = await Promise.all([
 		listProposals(id),
 		assignmentToReview(id, clientId),
-		suggestedFreelancers(id)
+		suggestedFreelancers(id),
+		getProjectAssignment(id)
 	]);
+	const disputes = a ? await listAssignmentDisputes(a.assignment_id) : [];
 
 	return {
 		id: params.id,
 		title: p.title,
+		status: p.project_status,
 		open: p.project_status === 'Open',
 		reviewAssignment,
+		assignment: a && {
+			id: a.assignment_id,
+			status: a.assignment_status,
+			freelancerId: a.freelancer_id,
+			freelancer: a.freelancer_name,
+			amount: money(a.agreed_amount),
+			paid: money(a.agreed_amount - a.outstanding),
+			outstanding: money(a.outstanding),
+			start: date(a.start_date),
+			due: date(a.end_date)
+		},
+		disputes: disputeRows(disputes),
 		proposals: proposals.map((pr) => ({
 			id: pr.proposal_id,
+			freelancerId: pr.freelancer_id,
 			freelancer: pr.freelancer_name,
 			rating: rating(pr.avg_rating),
 			bid: money(pr.bid_amount),
@@ -47,11 +68,26 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 	};
 };
 
+const assignmentOf = async (projectId: number) =>
+	(await getProjectAssignment(projectId))?.assignment_id;
+
 export const actions: Actions = {
 	select: async ({ request, locals }) => {
 		const form = await request.formData();
 		const hired = await hireProposal(Number(form.get('proposal')), locals.user!.id);
 		if (!hired) return fail(400, { message: 'That proposal can no longer be accepted' });
 		return { success: true };
+	},
+	cancel: async ({ params, locals }) => {
+		await cancelProject(Number(params.id), locals.user!.id);
+	},
+	approve: async ({ params, locals }) => {
+		const id = await assignmentOf(Number(params.id));
+		if (id) await approveAssignment(id, locals.user!.id);
+	},
+	dispute: async (event) => {
+		const id = await assignmentOf(Number(event.params.id));
+		if (!id) return fail(400, { disputeMessage: 'Nobody is hired on this project yet' });
+		return disputeAction(event, id);
 	}
 };

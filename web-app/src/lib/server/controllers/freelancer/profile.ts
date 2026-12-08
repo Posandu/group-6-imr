@@ -3,7 +3,7 @@ import { query } from '../../db.ts';
 export async function getFreelancerProfile(freelancerId: number) {
 	const [row] = await query(
 		`
-		SELECT u.full_name, f.bio, f.hourly_rate, f.experience_years
+		SELECT f.user_id, u.full_name, f.bio, f.hourly_rate, f.experience_years
 		FROM FREELANCER f
 		JOIN [USER] u ON u.user_id = f.user_id
 		WHERE f.user_id = @freelancerId`,

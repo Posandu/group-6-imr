@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { enhance } from '$app/forms';
 	let {
 		title,
 		subtitle = '',
@@ -25,7 +26,7 @@
 			<p class="panel-body muted">You already reviewed this one.</p>
 		</section>
 	{:else}
-		<form method="POST" class="panel">
+		<form method="POST" class="panel" use:enhance>
 			<fieldset class="panel-body fieldset">
 				<span class="label">Rating</span>
 				<div class="rating">

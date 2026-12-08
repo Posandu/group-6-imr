@@ -18,7 +18,7 @@ export const listSkills = () =>
 		JOIN AI_CATEGORY c ON c.category_id = s.category_id
 		ORDER BY c.category_name, s.skill_name`);
 
-// sp_RegisterProject adds the project and its skills in one transaction
+// sp_RegisterProject adds the project and its skills (with levels) in one transaction
 export async function registerProject(p: {
 	clientId: number;
 	categoryId: number;
@@ -27,7 +27,8 @@ export async function registerProject(p: {
 	budgetMin: number;
 	budgetMax: number;
 	deadline: string;
-	skillIds: number[];
+	skills: { id: number; level: string }[];
+	serviceId: number | null;
 }) {
 	const [row] = await procedure<{ project_id: number }>('sp_RegisterProject', {
 		client_id: p.clientId,
@@ -37,7 +38,8 @@ export async function registerProject(p: {
 		budget_min: p.budgetMin,
 		budget_max: p.budgetMax,
 		deadline: p.deadline,
-		skill_ids: p.skillIds.join(',')
+		skill_ids: p.skills.map((s) => `${s.id}:${s.level}`).join(','),
+		service_id: p.serviceId
 	});
 	return row.project_id;
 }

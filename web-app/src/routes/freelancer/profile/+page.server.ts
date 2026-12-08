@@ -1,5 +1,7 @@
 import { fail } from '@sveltejs/kit';
-import { money } from '#lib/format.ts';
+import { money, rating } from '#lib/format.ts';
+import { getPublicFreelancer, listReviewsFor } from '#lib/server/controllers/freelancers.ts';
+import { reviewRows } from '#lib/server/review-rows.ts';
 import { setUser } from '#lib/server/auth.ts';
 import { listCategories } from '#lib/server/controllers/categories.ts';
 import {
@@ -19,16 +21,20 @@ const levels = ['Beginner', 'Intermediate', 'Advanced', 'Expert'];
 
 export const load: PageServerLoad = async ({ locals }) => {
 	const id = locals.user!.id;
-	const [profile, skills, otherSkills, services, categories] = await Promise.all([
+	const [profile, skills, otherSkills, services, categories, reviews, summary] = await Promise.all([
 		getFreelancerProfile(id),
 		listFreelancerSkills(id),
 		listOtherSkills(id),
 		listServices(id),
-		listCategories()
+		listCategories(),
+		listReviewsFor(id),
+		getPublicFreelancer(id)
 	]);
 
 	return {
 		profile,
+		reviews: reviewRows(reviews),
+		rating: rating(summary?.avg_rating ?? null),
 		skills: skills.map((s) => ({ id: s.skill_id, name: s.skill_name, level: s.proficiency_level })),
 		otherSkills,
 		categories,

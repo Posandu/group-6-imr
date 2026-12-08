@@ -1,11 +1,14 @@
 import { query } from '../../db.ts';
 
-// paid = agreed minus what fn_OutstandingAmount says is still owed
+// paid = agreed minus what fn_OutstandingAmount says is still owed,
+// due falls back to the project deadline when the assignment has no end date
 const ASSIGNMENTS = `
 	SELECT a.assignment_id, pr.title AS project_title,
 	       ISNULL(c.organization_name, c.display_name) AS client_name,
 	       a.start_date, a.end_date, a.agreed_amount, a.assignment_status,
-	       a.agreed_amount - dbo.fn_OutstandingAmount(a.assignment_id) AS paid
+	       a.agreed_amount - dbo.fn_OutstandingAmount(a.assignment_id) AS paid,
+	       ISNULL(a.end_date, pr.deadline) AS due_date,
+	       DATEDIFF(DAY, CAST(GETDATE() AS DATE), ISNULL(a.end_date, pr.deadline)) AS days_left
 	FROM ASSIGNMENT a
 	JOIN PROPOSAL p ON p.proposal_id = a.proposal_id
 	JOIN PROJECT pr ON pr.project_id = p.project_id
@@ -40,18 +43,3 @@ export async function hasReviewed(assignmentId: number, reviewerId: number) {
 	);
 	return row.n > 0;
 }
-
-// trg_Assignment_AfterUpdate then marks the project Completed
-export const completeAssignment = (assignmentId: number, freelancerId: number) =>
-	query(
-		`
-		UPDATE a
-		SET assignment_status = 'Completed',
-		    end_date = ISNULL(a.end_date, CAST(GETDATE() AS DATE))
-		FROM ASSIGNMENT a
-		JOIN PROPOSAL p ON p.proposal_id = a.proposal_id
-		WHERE a.assignment_id = @assignmentId
-		  AND p.freelancer_id = @freelancerId
-		  AND a.assignment_status = 'Active'`,
-		{ assignmentId, freelancerId }
-	);

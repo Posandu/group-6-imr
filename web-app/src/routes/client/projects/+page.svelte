@@ -10,6 +10,29 @@
 	<a href="/client/projects/new" class="btn btn-primary">Post a project</a>
 </div>
 
+<div class="stats">
+	<div class="stat">
+		<div class="stat-title">Projects</div>
+		<div class="stat-value">{data.summary.projects_posted}</div>
+		<div class="stat-desc">{data.summary.completed_projects} completed</div>
+	</div>
+	<div class="stat">
+		<div class="stat-title">Open</div>
+		<div class="stat-value">{data.summary.open_projects}</div>
+		<div class="stat-desc">taking proposals</div>
+	</div>
+	<div class="stat">
+		<div class="stat-title">In progress</div>
+		<div class="stat-value">{data.summary.in_progress_projects}</div>
+		<div class="stat-desc">freelancer hired</div>
+	</div>
+	<div class="stat">
+		<div class="stat-title">Spent</div>
+		<div class="stat-value">{data.summary.total_spent}</div>
+		<div class="stat-desc"><a href="/client/payments" class="link">See payments</a></div>
+	</div>
+</div>
+
 <section class="panel">
 	<table class="table">
 		<thead>

@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { enhance } from '$app/forms';
+	import Reviews from '#lib/components/Reviews.svelte';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
@@ -6,10 +8,11 @@
 
 <div class="page-header">
 	<h1>Profile</h1>
+	<a href="/freelancers/{data.profile?.user_id}" class="btn ml-auto btn-sm">View public profile</a>
 </div>
 
 <div class="split">
-	<form method="POST" action="?/save" class="panel">
+	<form method="POST" action="?/save" class="panel" use:enhance>
 		<header class="panel-header"><h2>Details</h2></header>
 		<fieldset class="panel-body fieldset">
 			<label class="label" for="name">Full name</label>
@@ -20,7 +23,7 @@
 
 			<div class="field-row">
 				<div>
-					<label class="label" for="rate">Hourly rate ($)</label>
+					<label class="label" for="rate">Hourly rate (Rs.)</label>
 					<input
 						id="rate"
 						name="rate"
@@ -63,11 +66,12 @@
 			</header>
 			<div class="panel-body tags">
 				{#each data.skills as s (s.id)}
-					<form method="POST" action="?/removeSkill" class="badge gap-1 badge-soft">
+					<form method="POST" action="?/removeSkill" class="badge gap-1 badge-soft" use:enhance>
 						<input type="hidden" name="skill" value={s.id} />
 						{s.name}<span class="opacity-60">· {s.level}</span>
 						<button
 							class="cursor-pointer opacity-60 hover:opacity-100"
+							onclick={(e) => !confirm(`Remove ${s.name} from your skills?`) && e.preventDefault()}
 							aria-label="Remove {s.name}"
 						>
 							×
@@ -77,7 +81,7 @@
 					<p class="muted">No skills added</p>
 				{/each}
 			</div>
-			<form method="POST" action="?/addSkill" class="panel-footer toolbar">
+			<form method="POST" action="?/addSkill" class="panel-footer toolbar" use:enhance>
 				<select name="skill" class="select flex-1" required>
 					{#each data.otherSkills as s (s.skill_id)}
 						<option value={s.skill_id}>{s.skill_name}</option>
@@ -108,9 +112,14 @@
 							<td class="num">{s.price}</td>
 							<td class="num">
 								{#if s.active}
-									<form method="POST" action="?/removeService">
+									<form method="POST" action="?/removeService" use:enhance>
 										<input type="hidden" name="id" value={s.id} />
-										<button class="btn btn-ghost text-error btn-sm">Remove</button>
+										<button
+											class="btn btn-ghost text-error btn-sm"
+											onclick={(e) => !confirm(`Remove ${s.title}?`) && e.preventDefault()}
+										>
+											Remove
+										</button>
 									</form>
 								{/if}
 							</td>
@@ -120,7 +129,7 @@
 					{/each}
 				</tbody>
 			</table>
-			<form method="POST" action="?/addService" class="panel-footer toolbar flex-wrap">
+			<form method="POST" action="?/addService" class="panel-footer toolbar flex-wrap" use:enhance>
 				<input
 					name="service"
 					class="input flex-1"
@@ -138,7 +147,7 @@
 					min="1"
 					step="0.01"
 					class="input w-28"
-					placeholder="Price $"
+					placeholder="Price Rs."
 					required
 				/>
 				<input name="days" type="number" min="1" class="input w-24" placeholder="Days" required />
@@ -146,4 +155,8 @@
 			</form>
 		</section>
 	</div>
+</div>
+
+<div class="mt-5">
+	<Reviews reviews={data.reviews} average={data.rating} />
 </div>

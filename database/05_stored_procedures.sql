@@ -1,4 +1,4 @@
--- @skill_ids like '5,6'
+-- @skill_ids like '5,6' or with levels '5:Advanced,6:Expert'
 CREATE PROCEDURE sp_RegisterProject
     @client_id       INT,
     @category_id     INT,
@@ -7,8 +7,9 @@ CREATE PROCEDURE sp_RegisterProject
     @budget_min      DECIMAL(10,2),
     @budget_max      DECIMAL(10,2),
     @deadline        DATE,
-    @skill_ids       VARCHAR(200),
-    @required_level  VARCHAR(20) = 'Intermediate'
+    @skill_ids       VARCHAR(400),
+    @required_level  VARCHAR(20) = 'Intermediate',
+    @service_id      INT = NULL
 AS
 BEGIN
     SET NOCOUNT ON;
@@ -16,13 +17,15 @@ BEGIN
 
     BEGIN TRANSACTION;
 
-    INSERT INTO PROJECT (title, description, budget_min, budget_max, deadline, client_id, category_id)
-    VALUES (@title, @description, @budget_min, @budget_max, @deadline, @client_id, @category_id);
+    INSERT INTO PROJECT (title, description, budget_min, budget_max, deadline, client_id, category_id, service_id)
+    VALUES (@title, @description, @budget_min, @budget_max, @deadline, @client_id, @category_id, @service_id);
 
     DECLARE @project_id INT = SCOPE_IDENTITY();
 
     INSERT INTO PROJECT_SKILL (project_id, skill_id, required_level)
-    SELECT @project_id, CAST(value AS INT), @required_level
+    SELECT @project_id,
+           CAST(LEFT(value, CHARINDEX(':', value + ':') - 1) AS INT),
+           ISNULL(NULLIF(SUBSTRING(value, CHARINDEX(':', value + ':') + 1, 20), ''), @required_level)
     FROM STRING_SPLIT(@skill_ids, ',');
 
     COMMIT TRANSACTION;

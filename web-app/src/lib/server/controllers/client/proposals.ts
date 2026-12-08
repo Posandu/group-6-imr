@@ -14,7 +14,7 @@ export async function getClientProject(projectId: number, clientId: number) {
 export const listProposals = (projectId: number) =>
 	query(
 		`
-		SELECT p.proposal_id, u.full_name AS freelancer_name,
+		SELECT p.proposal_id, p.freelancer_id, u.full_name AS freelancer_name,
 		       dbo.fn_FreelancerAvgRating(p.freelancer_id) AS avg_rating,
 		       p.bid_amount, p.estimated_days, p.cover_letter, p.submitted_at, p.proposal_status
 		FROM PROPOSAL p
@@ -72,3 +72,52 @@ export async function hireProposal(proposalId: number, clientId: number) {
 	);
 	return row.n > 0;
 }
+
+export async function getProjectAssignment(projectId: number) {
+	const [row] = await query(
+		`
+		SELECT a.assignment_id, a.assignment_status, a.agreed_amount, a.start_date, a.end_date,
+		       dbo.fn_OutstandingAmount(a.assignment_id) AS outstanding,
+		       p.freelancer_id, u.full_name AS freelancer_name
+		FROM ASSIGNMENT a
+		JOIN PROPOSAL p ON p.proposal_id = a.proposal_id
+		JOIN [USER] u   ON u.user_id = p.freelancer_id
+		WHERE p.project_id = @projectId`,
+		{ projectId }
+	);
+	return row;
+}
+
+// client signs off the work. trg_Assignment_AfterUpdate then completes the project
+export const approveAssignment = (assignmentId: number, clientId: number) =>
+	query(
+		`
+		UPDATE a
+		SET assignment_status = 'Completed',
+		    end_date = ISNULL(a.end_date, CAST(GETDATE() AS DATE))
+		FROM ASSIGNMENT a
+		JOIN PROPOSAL p ON p.proposal_id = a.proposal_id
+		JOIN PROJECT pr ON pr.project_id = p.project_id
+		WHERE a.assignment_id = @assignmentId
+		  AND pr.client_id = @clientId
+		  AND a.assignment_status = 'Active'`,
+		{ assignmentId, clientId }
+	);
+
+// only open projects (nobody hired yet) can be cancelled, pending proposals get rejected
+export const cancelProject = (projectId: number, clientId: number) =>
+	query(
+		`
+		SET XACT_ABORT ON;
+		BEGIN TRANSACTION;
+
+		UPDATE PROJECT SET project_status = 'Cancelled'
+		WHERE project_id = @projectId AND client_id = @clientId AND project_status = 'Open';
+
+		IF @@ROWCOUNT > 0
+			UPDATE PROPOSAL SET proposal_status = 'Rejected'
+			WHERE project_id = @projectId AND proposal_status = 'Pending';
+
+		COMMIT TRANSACTION;`,
+		{ projectId, clientId }
+	);

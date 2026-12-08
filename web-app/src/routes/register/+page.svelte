@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { enhance } from '$app/forms';
 	import { roles } from '#lib/roles.ts';
 	import type { PageProps } from './$types';
 
@@ -10,7 +11,7 @@
 		<h1>Create an account</h1>
 	</div>
 
-	<form method="POST" class="panel">
+	<form method="POST" class="panel" use:enhance>
 		<fieldset class="panel-body fieldset">
 			<label class="label" for="name">Name</label>
 			<input id="name" name="name" class="input" required />

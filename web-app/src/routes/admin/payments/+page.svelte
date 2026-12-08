@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { enhance } from '$app/forms';
+	import Pager from '#lib/components/Pager.svelte';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -16,14 +18,30 @@
 	</div>
 	<div class="stat">
 		<div class="stat-title">Payments</div>
-		<div class="stat-value">{data.payments.length}</div>
-		<div class="stat-desc">
-			{data.payments.filter((p) => p.status !== 'Completed').length} need attention
-		</div>
+		<div class="stat-value">{data.count}</div>
+		<div class="stat-desc">{data.attention} pending or failed</div>
 	</div>
 </div>
 
 <section class="panel">
+	<header class="panel-header">
+		<form class="toolbar">
+			<input
+				name="q"
+				value={data.q}
+				class="input w-64"
+				placeholder="Search project, client or freelancer"
+				aria-label="Search payments"
+			/>
+			<select name="status" class="select w-40" value={data.status} aria-label="Status">
+				<option value="">Any status</option>
+				{#each ['Pending', 'Completed', 'Failed', 'Refunded'] as st (st)}
+					<option>{st}</option>
+				{/each}
+			</select>
+			<button class="btn">Filter</button>
+		</form>
+	</header>
 	<table class="table">
 		<thead>
 			<tr>
@@ -38,7 +56,7 @@
 					<td>{p.date}</td>
 					<td class="num">{p.amount}<span class="sub">{p.method} · fee {p.fee}</span></td>
 					<td>
-						<form method="POST" action="?/setStatus">
+						<form method="POST" action="?/setStatus" use:enhance>
 							<input type="hidden" name="id" value={p.id} />
 							<select
 								name="status"
@@ -59,4 +77,5 @@
 			{/each}
 		</tbody>
 	</table>
+	<Pager current={data.page} pages={data.pages} />
 </section>

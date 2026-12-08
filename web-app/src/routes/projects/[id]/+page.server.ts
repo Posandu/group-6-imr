@@ -29,7 +29,14 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 			deadline: date(p.deadline),
 			posted: date(p.posted_at),
 			client: p.client_name,
-			skills: skills.map((s) => s.skill_name)
+			skills: skills.map((s) => ({ name: s.skill_name, level: s.required_level })),
+			service: p.service_id
+				? {
+						title: p.service_title as string,
+						freelancerId: p.service_freelancer_id as number,
+						freelancer: p.service_freelancer_name as string
+					}
+				: null
 		},
 		alreadyApplied
 	};

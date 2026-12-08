@@ -1,21 +1,32 @@
-import { randomBytes, scryptSync, timingSafeEqual } from 'node:crypto';
+import { createHmac, randomBytes, scryptSync, timingSafeEqual } from 'node:crypto';
 import type { Cookies } from '@sveltejs/kit';
+import { SESSION_SECRET } from '$app/env/private';
 import type { Role } from '#lib/roles.ts';
 
 export type User = { id: number; name: string; role: Role };
 
+// cookie is base64url(json).signature, so it can't be edited to become someone else
+const sign = (data: string) =>
+	createHmac('sha256', SESSION_SECRET).update(data).digest('base64url');
+
 export function getUser(cookies: Cookies): User | null {
-	const raw = cookies.get('session');
-	if (!raw) return null;
+	const [data, sig] = (cookies.get('session') ?? '').split('.');
+	if (!data || !sig) return null;
+
+	const expected = Buffer.from(sign(data));
+	const given = Buffer.from(sig);
+	if (expected.length !== given.length || !timingSafeEqual(expected, given)) return null;
+
 	try {
-		return JSON.parse(raw) as User;
+		return JSON.parse(Buffer.from(data, 'base64url').toString()) as User;
 	} catch {
 		return null;
 	}
 }
 
 export function setUser(cookies: Cookies, user: User) {
-	cookies.set('session', JSON.stringify(user), {
+	const data = Buffer.from(JSON.stringify(user)).toString('base64url');
+	cookies.set('session', `${data}.${sign(data)}`, {
 		path: '/',
 		httpOnly: true,
 		sameSite: 'lax',

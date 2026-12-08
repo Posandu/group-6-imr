@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { enhance } from '$app/forms';
 	import Status from '#lib/components/Status.svelte';
 	import type { PageProps } from './$types';
 
@@ -28,10 +29,28 @@
 					</td>
 					<td class="num">
 						{#if x.status === 'Open' || x.status === 'Under Review'}
-							<form method="POST" action="?/resolve">
+							<form method="POST" class="flex justify-end gap-1" use:enhance>
 								<input type="hidden" name="id" value={x.id} />
-								<button class="btn btn-primary btn-sm">Resolve</button>
+								{#if x.status === 'Open'}
+									<button formaction="?/review" class="btn btn-sm">Review</button>
+								{/if}
+								<button
+									formaction="?/resolve"
+									class="btn btn-primary btn-sm"
+									onclick={(e) => !confirm('Mark this dispute as resolved?') && e.preventDefault()}
+								>
+									Resolve
+								</button>
+								<button
+									formaction="?/reject"
+									class="btn btn-ghost text-error btn-sm"
+									onclick={(e) => !confirm('Reject this dispute?') && e.preventDefault()}
+								>
+									Reject
+								</button>
 							</form>
+						{:else if x.handledBy}
+							<span class="muted small">by {x.handledBy}</span>
 						{/if}
 					</td>
 				</tr>

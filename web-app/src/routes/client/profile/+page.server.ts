@@ -1,4 +1,5 @@
 import { fail } from '@sveltejs/kit';
+import { clientTypes } from '#lib/constants.ts';
 import { getClientProfile, saveClientProfile } from '#lib/server/controllers/client/profile.ts';
 import type { Actions, PageServerLoad } from './$types';
 
@@ -14,11 +15,15 @@ export const actions: Actions = {
 		const p = {
 			name: text('name'),
 			phone: text('phone'),
+			type: text('type'),
 			organization: text('organization'),
 			industry: text('industry'),
 			country: text('country')
 		};
 		if (!p.name || !p.country) return fail(400, { message: 'Name and country are required' });
+		if (!clientTypes.includes(p.type)) return fail(400, { message: 'Choose a client type' });
+		if (p.type === 'Organization' && !p.organization)
+			return fail(400, { message: 'Organization name is required' });
 
 		await saveClientProfile(locals.user!.id, p);
 		return { toast: 'Profile saved' };

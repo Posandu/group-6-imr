@@ -3,7 +3,7 @@ import { query } from '../../db.ts';
 export async function getFreelancerProfile(freelancerId: number) {
 	const [row] = await query(
 		`
-		SELECT f.user_id, u.full_name, f.bio, f.hourly_rate, f.experience_years
+		SELECT f.user_id, u.full_name, u.phone, f.bio, f.hourly_rate, f.experience_years
 		FROM FREELANCER f
 		JOIN [USER] u ON u.user_id = f.user_id
 		WHERE f.user_id = @freelancerId`,
@@ -46,14 +46,14 @@ export const listOtherSkills = (freelancerId: number) =>
 
 export const saveFreelancerProfile = (
 	freelancerId: number,
-	p: { name: string; bio: string; rate: number | null; experience: number }
+	p: { name: string; phone: string; bio: string; rate: number | null; experience: number }
 ) =>
 	query(
 		`
 		SET XACT_ABORT ON;
 		BEGIN TRANSACTION;
 
-		UPDATE [USER] SET full_name = @name WHERE user_id = @freelancerId;
+		UPDATE [USER] SET full_name = @name, phone = NULLIF(@phone, '') WHERE user_id = @freelancerId;
 
 		UPDATE FREELANCER
 		SET bio = NULLIF(@bio, ''), hourly_rate = @rate, experience_years = @experience
@@ -82,12 +82,12 @@ export const removeFreelancerSkill = (freelancerId: number, skillId: number) =>
 
 export const addService = (
 	freelancerId: number,
-	s: { title: string; categoryId: number; price: number; days: number }
+	s: { title: string; description: string; categoryId: number; price: number; days: number }
 ) =>
 	query(
 		`
-		INSERT INTO AI_SERVICE (service_title, base_price, delivery_days, freelancer_id, category_id)
-		VALUES (@title, @price, @days, @freelancerId, @categoryId)`,
+		INSERT INTO AI_SERVICE (service_title, description, base_price, delivery_days, freelancer_id, category_id)
+		VALUES (@title, NULLIF(@description, ''), @price, @days, @freelancerId, @categoryId)`,
 		{ freelancerId, ...s }
 	);
 

@@ -56,10 +56,12 @@
 		<div class="panel-body">
 			<h2>Brief</h2>
 			<p class="prose-block">{p.description}</p>
-			<h2>Required skills</h2>
+			<h2>Skills</h2>
 			<div class="tags">
 				{#each p.skills as s (s.name)}
-					<span class="badge badge-soft">{s.name}<span class="opacity-60">· {s.level}</span></span>
+					<span class="badge" class:badge-soft={s.mandatory} class:badge-ghost={!s.mandatory}>
+						{s.name}<span class="opacity-60">· {s.level}{s.mandatory ? '' : ', nice to have'}</span>
+					</span>
 				{:else}
 					<p class="muted">No skills listed</p>
 				{/each}

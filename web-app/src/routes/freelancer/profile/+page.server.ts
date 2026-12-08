@@ -60,6 +60,7 @@ export const actions: Actions = {
 
 		await saveFreelancerProfile(locals.user!.id, {
 			name,
+			phone: String(form.get('phone') ?? '').trim(),
 			bio: String(form.get('bio') ?? '').trim(),
 			rate,
 			experience
@@ -89,6 +90,7 @@ export const actions: Actions = {
 
 		await addService(locals.user!.id, {
 			title,
+			description: String(form.get('description') ?? '').trim(),
 			categoryId: Number(form.get('category')),
 			price,
 			days

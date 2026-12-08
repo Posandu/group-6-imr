@@ -54,9 +54,10 @@ export const actions: Actions = {
 		);
 	},
 	addCategory: async ({ request, locals }) => {
-		const { name } = await fields(request);
+		const { name, form } = await fields(request);
 		if (!name) return fail(400, { message: 'Enter a category name' });
-		return save(() => addCategory(name, locals.user!.id), '', 'Category added');
+		const description = String(form.get('description') ?? '').trim();
+		return save(() => addCategory(name, description, locals.user!.id), '', 'Category added');
 	},
 	updateCategory: async ({ request }) => {
 		const { id, name } = await fields(request);

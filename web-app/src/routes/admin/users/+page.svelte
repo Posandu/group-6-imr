@@ -54,6 +54,9 @@
 			<a role="tab" href="?role=client" class="tab" class:tab-active={data.role === 'client'}>
 				Clients
 			</a>
+			<a role="tab" href="?role=staff" class="tab" class:tab-active={data.role === 'staff'}>
+				Staff
+			</a>
 		</div>
 		<div class="actions">
 			<form class="toolbar">
@@ -77,7 +80,10 @@
 			{#each data.users as u (u.id)}
 				<tr>
 					<td>{u.name}<span class="sub">{u.email}</span></td>
-					<td class="capitalize">{u.role}</td>
+					<td>
+						<span class="capitalize">{u.role}</span>
+						{#if u.staff}<span class="sub">{u.staff}</span>{/if}
+					</td>
 					<td>{u.joined}</td>
 					<td><Status value={u.status} /></td>
 					<td>
@@ -86,7 +92,7 @@
 							{#if u.status === 'Active'}
 								<button
 									formaction="?/suspend"
-									class="btn btn-sm"
+									class="btn btn-ghost btn-xs"
 									onclick={(e) =>
 										!confirm(`Suspend ${u.name}? They won\'t be able to log in.`) &&
 										e.preventDefault()}
@@ -94,11 +100,11 @@
 									Suspend
 								</button>
 							{:else}
-								<button formaction="?/activate" class="btn btn-sm">Activate</button>
+								<button formaction="?/activate" class="btn btn-ghost btn-xs">Activate</button>
 							{/if}
 							<button
 								formaction="?/delete"
-								class="btn btn-ghost text-error btn-sm"
+								class="btn btn-ghost text-error btn-xs"
 								onclick={(e) =>
 									!confirm(`Delete ${u.name}? This cannot be undone.`) && e.preventDefault()}
 							>

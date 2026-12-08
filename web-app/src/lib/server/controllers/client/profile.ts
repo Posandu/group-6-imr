@@ -14,7 +14,14 @@ export async function getClientProfile(clientId: number) {
 
 export const saveClientProfile = (
 	clientId: number,
-	p: { name: string; phone: string; organization: string; industry: string; country: string }
+	p: {
+		name: string;
+		phone: string;
+		type: string;
+		organization: string;
+		industry: string;
+		country: string;
+	}
 ) =>
 	query(
 		`
@@ -24,7 +31,8 @@ export const saveClientProfile = (
 		UPDATE [USER] SET phone = NULLIF(@phone, '') WHERE user_id = @clientId;
 
 		UPDATE CLIENT
-		SET display_name = @name,
+		SET client_type = @type,
+		    display_name = @name,
 		    organization_name = NULLIF(@organization, ''),
 		    industry = NULLIF(@industry, ''),
 		    country = @country

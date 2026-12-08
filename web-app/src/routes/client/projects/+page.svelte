@@ -47,7 +47,7 @@
 					<td>{p.deadline}</td>
 					<td><Status value={p.status} /></td>
 					<td class="num">
-						<a href="/client/projects/{p.id}/proposals" class="btn btn-sm">
+						<a href="/client/projects/{p.id}/proposals" class="small link link-primary">
 							{plural(p.proposals, 'proposal')}
 						</a>
 					</td>

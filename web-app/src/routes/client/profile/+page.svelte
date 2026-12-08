@@ -2,14 +2,13 @@
 	import { enhance } from '$app/forms';
 	import type { PageProps } from './$types';
 
+	import { clientTypes } from '#lib/constants.ts';
+
 	let { data }: PageProps = $props();
 </script>
 
 <div class="page-header">
 	<h1>Profile</h1>
-	{#if data.profile?.client_type}<span class="badge badge-ghost">
-			{data.profile.client_type}
-		</span>{/if}
 </div>
 
 <form method="POST" class="panel" use:enhance>
@@ -22,6 +21,12 @@
 			<div>
 				<label class="label" for="phone">Phone</label>
 				<input id="phone" name="phone" type="tel" class="input" value={data.phone} />
+			</div>
+			<div>
+				<label class="label" for="type">Client type</label>
+				<select id="type" name="type" class="select" value={data.profile?.client_type}>
+					{#each clientTypes as t (t)}<option>{t}</option>{/each}
+				</select>
 			</div>
 			<div>
 				<label class="label" for="organization">Organization</label>

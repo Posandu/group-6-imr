@@ -23,6 +23,7 @@ export const load: PageServerLoad = async ({ url }) => {
 			name: u.full_name,
 			email: u.email,
 			role: u.role,
+			staff: u.department && `${u.access_level}, ${u.department}`,
 			status: u.account_status,
 			joined: date(u.created_at)
 		}))

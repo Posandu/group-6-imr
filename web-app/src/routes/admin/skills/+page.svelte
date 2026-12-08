@@ -96,6 +96,7 @@
 								</button>
 							</form>
 							{#if c.description}<span class="sub">{c.description}</span>{/if}
+							{#if c.managed_by}<span class="sub">Managed by {c.managed_by}</span>{/if}
 						</td>
 						<td class="num">{c.skills}<span class="sub">skills</span></td>
 					</tr>
@@ -106,6 +107,7 @@
 		</table>
 		<form method="POST" action="?/addCategory" class="panel-footer toolbar" use:enhance>
 			<input name="name" class="input w-72" placeholder="New category" required />
+			<input name="description" class="input flex-1" placeholder="Description (optional)" />
 			<button class="btn">Add</button>
 		</form>
 	</section>

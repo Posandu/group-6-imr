@@ -3,7 +3,7 @@ import { procedure, query } from '../../db.ts';
 export async function getClientProject(projectId: number, clientId: number) {
 	const [row] = await query(
 		`
-		SELECT project_id, title, project_status
+		SELECT project_id, title, project_status, deadline
 		FROM PROJECT
 		WHERE project_id = @projectId AND client_id = @clientId`,
 		{ projectId, clientId }

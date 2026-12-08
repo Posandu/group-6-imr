@@ -82,7 +82,7 @@
 				/>
 			</div>
 			<div class="wide">
-				<span class="label">Required skills and level</span>
+				<span class="label">Skills and level</span>
 				<div class="grid gap-x-6 gap-y-4 sm:grid-cols-2 lg:grid-cols-3">
 					{#each groups as [area, skills] (area)}
 						<div>
@@ -92,9 +92,12 @@
 									<span>{s.skill_name}</span>
 									<select name="skill_{s.skill_id}" class="select w-36 select-sm" value={s.level}>
 										<option value="">Not needed</option>
-										{#each skillLevels as l (l)}
-											<option>{l}</option>
-										{/each}
+										<optgroup label="Required">
+											{#each skillLevels as l (l)}<option value={l}>{l}</option>{/each}
+										</optgroup>
+										<optgroup label="Nice to have">
+											{#each skillLevels as l (l)}<option value="{l}|optional">{l}</option>{/each}
+										</optgroup>
 									</select>
 								</label>
 							{/each}

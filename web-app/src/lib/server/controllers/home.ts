@@ -26,7 +26,7 @@ export const categoriesWithOpenProjects = () =>
 
 export const featuredFreelancers = () =>
 	query(`
-		SELECT TOP 6 v.freelancer_id, v.freelancer_name, v.hourly_rate, v.avg_rating,
+		SELECT TOP 3 v.freelancer_id, v.freelancer_name, v.hourly_rate, v.avg_rating,
 		       v.completed_projects, f.bio, f.experience_years,
 		       (SELECT STRING_AGG(s.skill_name, '|') FROM FREELANCER_SKILL fs
 		        JOIN AI_SKILL s ON s.skill_id = fs.skill_id

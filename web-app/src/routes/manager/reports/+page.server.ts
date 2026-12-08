@@ -83,7 +83,7 @@ export const load: PageServerLoad = async () => {
 		})),
 		byStatus: ranked(byStatus, String),
 		topFreelancers: ranked(freelancers, money),
-		popularAreas: ranked(byCategory, (n) => plural(n, 'project')),
+		popularAreas: ranked(byCategory.slice(0, 5), (n) => plural(n, 'project')),
 		topClients: ranked(clients, money),
 		services: services.map((s) => ({
 			id: s.service_id,

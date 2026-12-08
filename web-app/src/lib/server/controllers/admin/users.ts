@@ -5,7 +5,7 @@ export const listUsers = (role: string, search: string, page: number) =>
 	query(
 		`
 		SELECT *, COUNT(*) OVER () AS total FROM (
-		    SELECT u.user_id, u.full_name, u.email, u.account_status, u.created_at,
+		    SELECT u.user_id, u.full_name, u.email, u.account_status, u.created_at, a.department, a.access_level,
 		           CASE u.user_type
 		               WHEN 'Freelancer' THEN 'freelancer'
 		               WHEN 'Client'     THEN 'client'
@@ -14,7 +14,7 @@ export const listUsers = (role: string, search: string, page: number) =>
 		    FROM [USER] u
 		    LEFT JOIN ADMIN_STAFF a ON a.user_id = u.user_id
 		) users
-		WHERE (@role = '' OR role = @role)
+		WHERE (@role = '' OR role = @role OR (@role = 'staff' AND role IN ('admin', 'manager')))
 		  AND (@search = '' OR full_name LIKE '%' + @search + '%' OR email LIKE '%' + @search + '%')
 		ORDER BY user_id
 		OFFSET (@page - 1) * ${PAGE_SIZE} ROWS FETCH NEXT ${PAGE_SIZE} ROWS ONLY`,

@@ -46,7 +46,7 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 			paidPercent: Math.round(((a.agreed_amount - a.outstanding) / a.agreed_amount) * 100),
 			reviewed: a.assignment_status === 'Completed' && !reviewAssignment,
 			start: date(a.start_date),
-			due: date(a.end_date)
+			due: date(a.end_date ?? p.deadline)
 		},
 		disputes: disputeRows(disputes),
 		proposals: proposals.map((pr) => ({

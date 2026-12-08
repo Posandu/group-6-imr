@@ -48,16 +48,21 @@ export const actions: Actions = {
 		const budgetMin = Number(form.get('budget_min'));
 		const budgetMax = Number(form.get('budget_max'));
 
-		// each skill has its own select named skill_<id>, empty = not needed
+		// each skill has its own select named skill_<id>: empty, a level, or "level|optional"
 		const skills = [...form.entries()]
-			.filter(([k, v]) => k.startsWith('skill_') && skillLevels.includes(String(v)))
-			.map(([k, v]) => ({ id: Number(k.slice(6)), level: String(v) }));
+			.filter(([k]) => k.startsWith('skill_'))
+			.map(([k, v]) => {
+				const [level, optional] = String(v).split('|');
+				return { id: Number(k.slice(6)), level, mandatory: !optional };
+			})
+			.filter((s) => skillLevels.includes(s.level));
 
 		if (!title || !description)
 			return fail(400, { message: 'Title and requirements are required' });
 		if (!(budgetMin > 0) || budgetMax < budgetMin)
 			return fail(400, { message: 'Max budget must be at least the min budget' });
-		if (!skills.length) return fail(400, { message: 'Pick at least one required skill' });
+		if (!skills.some((s) => s.mandatory))
+			return fail(400, { message: 'Pick at least one required skill' });
 
 		const id = await registerProject({
 			clientId: locals.user!.id,

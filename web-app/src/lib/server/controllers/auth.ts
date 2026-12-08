@@ -24,7 +24,8 @@ export async function registerUser(
 	name: string,
 	email: string,
 	passwordHash: string,
-	role: 'freelancer' | 'client'
+	role: 'freelancer' | 'client',
+	client = { type: 'Individual', organization: '', industry: '', country: '' }
 ) {
 	const [row] = await query<{ id: number }>(
 		`
@@ -39,13 +40,22 @@ export async function registerUser(
 		IF @type = 'Freelancer'
 			INSERT INTO FREELANCER (user_id) VALUES (@id);
 		ELSE
-			INSERT INTO CLIENT (user_id, client_type, display_name, country)
-			VALUES (@id, 'Individual', @name, 'Sri Lanka');
+			INSERT INTO CLIENT (user_id, client_type, display_name, organization_name, industry, country)
+			VALUES (@id, @clientType, @name, NULLIF(@organization, ''), NULLIF(@industry, ''), @country);
 
 		COMMIT TRANSACTION;
 
 		SELECT @id AS id;`,
-		{ name, email, hash: passwordHash, type: role === 'freelancer' ? 'Freelancer' : 'Client' }
+		{
+			name,
+			email,
+			hash: passwordHash,
+			type: role === 'freelancer' ? 'Freelancer' : 'Client',
+			clientType: client.type,
+			organization: client.organization,
+			industry: client.industry,
+			country: client.country
+		}
 	);
 	return row.id;
 }

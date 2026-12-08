@@ -54,13 +54,13 @@ export async function getProject(projectId: number) {
 }
 
 export const listProjectSkills = (projectId: number) =>
-	query<{ skill_name: string; required_level: string }>(
+	query<{ skill_name: string; required_level: string; is_mandatory: boolean }>(
 		`
-		SELECT s.skill_name, ps.required_level
+		SELECT s.skill_name, ps.required_level, ps.is_mandatory
 		FROM PROJECT_SKILL ps
 		JOIN AI_SKILL s ON s.skill_id = ps.skill_id
 		WHERE ps.project_id = @projectId
-		ORDER BY s.skill_name`,
+		ORDER BY ps.is_mandatory DESC, s.skill_name`,
 		{ projectId }
 	);
 

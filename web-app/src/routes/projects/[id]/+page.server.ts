@@ -30,7 +30,11 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 			posted: date(p.posted_at),
 			client: p.client_name,
 			proposals: p.proposals as number,
-			skills: skills.map((s) => ({ name: s.skill_name, level: s.required_level })),
+			skills: skills.map((s) => ({
+				name: s.skill_name,
+				level: s.required_level,
+				mandatory: s.is_mandatory
+			})),
 			service: p.service_id
 				? {
 						title: p.service_title as string,

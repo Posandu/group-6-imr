@@ -25,6 +25,10 @@
 					<input id="name" name="name" class="input" value={data.profile?.full_name} />
 				</div>
 				<div>
+					<label class="label" for="phone">Phone</label>
+					<input id="phone" name="phone" type="tel" class="input" value={data.profile?.phone} />
+				</div>
+				<div>
 					<label class="label" for="rate">Hourly rate (Rs.)</label>
 					<input
 						id="rate"
@@ -175,6 +179,14 @@
 				</label>
 				<button class="btn btn-primary">Add</button>
 			</div>
+			<label class="mt-3 fieldset p-0">
+				<span class="label">Description</span>
+				<input
+					name="description"
+					class="input w-full"
+					placeholder="What the client gets, e.g. a RAG chatbot with a web widget"
+				/>
+			</label>
 		</form>
 	</section>
 

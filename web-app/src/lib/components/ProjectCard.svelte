@@ -15,7 +15,7 @@
 		skills?: string[];
 	};
 	let { p }: { p: Project } = $props();
-	const shown = $derived(p.skills?.slice(0, 4) ?? []);
+	const shown = $derived(p.skills?.slice(0, 2) ?? []);
 </script>
 
 <article class="card bg-base-100 transition-shadow card-border hover:shadow-md">

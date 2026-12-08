@@ -27,7 +27,7 @@ export async function registerProject(p: {
 	budgetMin: number;
 	budgetMax: number;
 	deadline: string;
-	skills: { id: number; level: string }[];
+	skills: { id: number; level: string; mandatory: boolean }[];
 	serviceId: number | null;
 }) {
 	const [row] = await procedure<{ project_id: number }>('sp_RegisterProject', {
@@ -41,5 +41,14 @@ export async function registerProject(p: {
 		skill_ids: p.skills.map((s) => `${s.id}:${s.level}`).join(','),
 		service_id: p.serviceId
 	});
+
+	const optional = p.skills.filter((s) => !s.mandatory).map((s) => s.id);
+	if (optional.length)
+		await query(
+			`UPDATE PROJECT_SKILL SET is_mandatory = 0
+			 WHERE project_id = @projectId
+			   AND skill_id IN (SELECT CAST(value AS INT) FROM STRING_SPLIT(@ids, ','))`,
+			{ projectId: row.project_id, ids: optional.join(',') }
+		);
 	return row.project_id;
 }

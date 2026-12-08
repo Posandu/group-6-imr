@@ -1,4 +1,8 @@
 <script lang="ts">
+	import { plural } from '#lib/format.ts';
+	import Search from '@lucide/svelte/icons/search';
+	import Empty from '#lib/components/Empty.svelte';
+	import ProjectCard from '#lib/components/ProjectCard.svelte';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -32,28 +36,22 @@
 			</select>
 			<button class="btn">Filter</button>
 		</form>
-		<div class="actions"><span class="count">{data.projects.length} projects</span></div>
+		<div class="actions"><span class="count">{plural(data.projects.length, 'project')}</span></div>
 	</header>
 
-	<table class="table">
-		<thead>
-			<tr>
-				<th>Project</th><th>Area</th><th class="num">Budget</th><th>Deadline</th>
-				<th class="num">Proposals</th>
-			</tr>
-		</thead>
-		<tbody>
-			{#each data.projects as p (p.id)}
-				<tr>
-					<td><a href="/projects/{p.id}">{p.title}</a></td>
-					<td>{p.area}</td>
-					<td class="num">{p.budget}</td>
-					<td>{p.deadline}</td>
-					<td class="num">{p.proposals}</td>
-				</tr>
-			{:else}
-				<tr><td colspan="5" class="empty">No open projects match these filters</td></tr>
-			{/each}
-		</tbody>
-	</table>
+	<div class="panel-body grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+		{#each data.projects as p (p.id)}
+			<ProjectCard {p} />
+		{:else}
+			<div class="col-span-full">
+				<Empty
+					title="No projects match"
+					text="Try another area or skill."
+					icon={Search}
+					href="/projects"
+					action="Clear filters"
+				/>
+			</div>
+		{/each}
+	</div>
 </section>

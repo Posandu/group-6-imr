@@ -26,6 +26,9 @@ export const load: PageServerLoad = async ({ url }) => {
 		projects: projects.map((p) => ({
 			id: p.project_id,
 			title: p.title,
+			summary: p.summary,
+			client: p.client_name,
+			skills: p.skills ? (p.skills as string).split('|') : [],
 			area: p.category_name,
 			budget: budget(p.budget_min, p.budget_max),
 			deadline: date(p.deadline),

@@ -1,4 +1,7 @@
 <script lang="ts">
+	import { plural } from '#lib/format.ts';
+	import FolderPlus from '@lucide/svelte/icons/folder-plus';
+	import Empty from '#lib/components/Empty.svelte';
 	import Status from '#lib/components/Status.svelte';
 	import type { PageProps } from './$types';
 
@@ -47,12 +50,22 @@
 					<td><Status value={p.status} /></td>
 					<td class="num">
 						<a href="/client/projects/{p.id}/proposals" class="btn btn-sm">
-							{p.proposals} proposal{p.proposals === 1 ? '' : 's'}
+							{plural(p.proposals, 'proposal')}
 						</a>
 					</td>
 				</tr>
 			{:else}
-				<tr><td colspan="5" class="empty">You haven't posted any projects</td></tr>
+				<tr>
+					<td colspan="5" class="p-0">
+						<Empty
+							title="No projects yet"
+							text="Post your first AI project and freelancers can start sending proposals."
+							icon={FolderPlus}
+							href="/client/projects/new"
+							action="Post a project"
+						/>
+					</td>
+				</tr>
 			{/each}
 		</tbody>
 	</table>

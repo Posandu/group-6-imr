@@ -3,11 +3,7 @@
 	import Status from './Status.svelte';
 
 	type Dispute = { id: number; reason: string; status: string; raisedBy: string };
-	let {
-		disputes,
-		message = '',
-		sent = false
-	}: { disputes: Dispute[]; message?: string; sent?: boolean } = $props();
+	let { disputes }: { disputes: Dispute[] } = $props();
 
 	const open = $derived(disputes.some((d) => d.status === 'Open' || d.status === 'Under Review'));
 </script>
@@ -37,11 +33,6 @@
 			<textarea id="reason" name="reason" class="textarea" rows="3" required></textarea>
 			<div class="form-actions">
 				<button class="btn">Raise a dispute</button>
-				{#if sent}
-					<span class="feedback text-success">Dispute raised</span>
-				{:else if message}
-					<span class="feedback text-error">{message}</span>
-				{/if}
 			</div>
 		</form>
 	{/if}

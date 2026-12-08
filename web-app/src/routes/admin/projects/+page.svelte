@@ -1,4 +1,7 @@
 <script lang="ts">
+	import Send from '@lucide/svelte/icons/send';
+	import Search from '@lucide/svelte/icons/search';
+	import Empty from '#lib/components/Empty.svelte';
 	import Pager from '#lib/components/Pager.svelte';
 	import Status from '#lib/components/Status.svelte';
 	import type { PageProps } from './$types';
@@ -46,7 +49,15 @@
 						<td><Status value={p.status} /></td>
 					</tr>
 				{:else}
-					<tr><td colspan="4" class="empty">No projects match these filters</td></tr>
+					<tr>
+						<td colspan="4" class="p-0">
+							<Empty
+								title="No projects match"
+								text="Try a different search or status."
+								icon={Search}
+							/>
+						</td>
+					</tr>
 				{/each}
 			</tbody>
 		</table>
@@ -71,7 +82,7 @@
 						<td><Status value={p.status} /></td>
 					</tr>
 				{:else}
-					<tr><td colspan="4" class="empty">No proposals</td></tr>
+					<tr><td colspan="4" class="p-0"><Empty title="No proposals" icon={Send} /></td></tr>
 				{/each}
 			</tbody>
 		</table>

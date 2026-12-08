@@ -29,6 +29,7 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 			deadline: date(p.deadline),
 			posted: date(p.posted_at),
 			client: p.client_name,
+			proposals: p.proposals as number,
 			skills: skills.map((s) => ({ name: s.skill_name, level: s.required_level })),
 			service: p.service_id
 				? {
@@ -53,6 +54,6 @@ export const actions: Actions = {
 			return fail(400, { message: 'Bid, days and a cover note are required' });
 
 		await submitProposal(Number(params.id), locals.user.id, bid, days, note);
-		return { success: true };
+		return { toast: 'Proposal sent' };
 	}
 };

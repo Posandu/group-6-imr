@@ -1,4 +1,7 @@
 <script lang="ts">
+	import { plural } from '#lib/format.ts';
+	import Send from '@lucide/svelte/icons/send';
+	import Empty from '#lib/components/Empty.svelte';
 	import Status from '#lib/components/Status.svelte';
 	import { enhance } from '$app/forms';
 	import type { PageProps } from './$types';
@@ -20,7 +23,7 @@
 			{#each data.proposals as p (p.id)}
 				<tr>
 					<td><a href="/projects/{p.projectId}">{p.project}</a></td>
-					<td class="num">{p.bid}<span class="sub">{p.days} days</span></td>
+					<td class="num">{p.bid}<span class="sub">{plural(p.days, 'day')}</span></td>
 					<td>{p.submitted}</td>
 					<td><Status value={p.status} /></td>
 					<td class="num">
@@ -39,7 +42,17 @@
 					</td>
 				</tr>
 			{:else}
-				<tr><td colspan="5" class="empty">You haven't sent any proposals yet</td></tr>
+				<tr>
+					<td colspan="5" class="p-0">
+						<Empty
+							title="No proposals yet"
+							text="Find an open AI project that fits your skills and send your first proposal."
+							icon={Send}
+							href="/projects"
+							action="Browse projects"
+						/>
+					</td>
+				</tr>
 			{/each}
 		</tbody>
 	</table>

@@ -46,6 +46,6 @@ export const actions: Actions = {
 			method
 		);
 		if (!saved) return fail(400, { message: "Not saved, it's more than the amount still owed" });
-		return { success: true };
+		return { toast: `Paid ${money(amount)}` };
 	}
 };

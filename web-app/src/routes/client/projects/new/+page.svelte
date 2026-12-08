@@ -115,10 +115,6 @@
 			</div>
 		</div>
 
-		{#if form?.message}
-			<p class="feedback mt-3 text-error">{form.message}</p>
-		{/if}
-
 		<div class="form-actions">
 			<button class="btn btn-primary">{sv ? 'Send request' : 'Post project'}</button>
 			<a href="/client/projects" class="btn btn-ghost">Cancel</a>

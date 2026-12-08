@@ -1,7 +1,10 @@
 <script lang="ts">
+	import Wallet from '@lucide/svelte/icons/wallet';
+	import Empty from '#lib/components/Empty.svelte';
 	import DisputePanel from '#lib/components/DisputePanel.svelte';
 	import DueBadge from '#lib/components/DueBadge.svelte';
 	import Status from '#lib/components/Status.svelte';
+	import Tracker from '#lib/components/Tracker.svelte';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
@@ -14,18 +17,18 @@
 </div>
 
 <section class="panel mb-5">
+	<header class="panel-header"><h2>Project tracking</h2></header>
+	<Tracker
+		status={a.status}
+		paidPercent={a.paidPercent}
+		reviewed={data.reviewed}
+		paid={a.paid}
+		amount={a.amount}
+	/>
 	<dl class="facts">
 		<div>
 			<dt>Client</dt>
 			<dd>{a.client}</dd>
-		</div>
-		<div>
-			<dt>Agreed</dt>
-			<dd>{a.amount}</dd>
-		</div>
-		<div>
-			<dt>Received</dt>
-			<dd>{a.paid}</dd>
 		</div>
 		<div>
 			<dt>Started</dt>
@@ -56,7 +59,7 @@
 						<td><Status value={p.status} /></td>
 					</tr>
 				{:else}
-					<tr><td colspan="3" class="empty">No payments yet</td></tr>
+					<tr><td colspan="3" class="p-0"><Empty title="No payments yet" icon={Wallet} /></td></tr>
 				{/each}
 			</tbody>
 		</table>
@@ -81,5 +84,5 @@
 </div>
 
 <div class="mt-5">
-	<DisputePanel disputes={data.disputes} sent={form?.disputeSent} message={form?.disputeMessage} />
+	<DisputePanel disputes={data.disputes} />
 </div>

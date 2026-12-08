@@ -1,4 +1,8 @@
 <script lang="ts">
+	import { plural } from '#lib/format.ts';
+	import Rating from '#lib/components/Rating.svelte';
+	import Empty from '#lib/components/Empty.svelte';
+	import Layers from '@lucide/svelte/icons/layers';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -26,29 +30,37 @@
 			/>
 			<button class="btn">Filter</button>
 		</form>
-		<div class="actions"><span class="count">{data.services.length} services</span></div>
+		<div class="actions"><span class="count">{plural(data.services.length, 'service')}</span></div>
 	</header>
 
 	<div class="panel-body grid gap-4 md:grid-cols-2 xl:grid-cols-3">
 		{#each data.services as s (s.id)}
 			<article class="flex flex-col rounded-box border border-base-300 p-4">
 				<span class="muted small">{s.category}</span>
-				<h3 class="mb-1 font-semibold">{s.title}</h3>
+				<h3 class="mb-1 font-medium">{s.title}</h3>
 				{#if s.description}<p class="muted small mb-3 line-clamp-3">{s.description}</p>{/if}
 				<p class="small mb-3">
 					by <a href="/freelancers/{s.freelancerId}" class="link">{s.freelancer}</a>
-					{#if s.rating}<span class="muted">· ★ {s.rating}</span>{/if}
+					{#if s.rating}<span class="muted">·</span> <Rating value={s.rating} size={13} />{/if}
 				</p>
 				<div class="mt-auto flex items-center justify-between gap-2">
 					<span>
 						<strong>{s.price}</strong>
-						<span class="muted small">· {s.days} days</span>
+						<span class="muted small">· {plural(s.days, 'day')}</span>
 					</span>
 					<a href="/client/projects/new?service={s.id}" class="btn btn-primary btn-sm">Request</a>
 				</div>
 			</article>
 		{:else}
-			<p class="muted">No services match these filters</p>
+			<div class="col-span-full">
+				<Empty
+					title="No services match"
+					text="Try another area or search."
+					icon={Layers}
+					href="/services"
+					action="Clear filters"
+				/>
+			</div>
 		{/each}
 	</div>
 </section>

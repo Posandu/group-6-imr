@@ -4,14 +4,12 @@
 		title,
 		subtitle = '',
 		done = false,
-		sent = false,
-		message = ''
+		sent = false
 	}: {
 		title: string;
 		subtitle?: string;
 		done?: boolean;
 		sent?: boolean;
-		message?: string;
 	} = $props();
 </script>
 
@@ -47,11 +45,6 @@
 
 				<div class="form-actions">
 					<button class="btn btn-primary" disabled={sent}>Submit review</button>
-					{#if sent}
-						<span class="feedback text-success">Thanks for the review</span>
-					{:else if message}
-						<span class="feedback text-error">{message}</span>
-					{/if}
 				</div>
 			</fieldset>
 		</form>

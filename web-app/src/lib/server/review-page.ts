@@ -23,5 +23,5 @@ export async function submitReview({ request, params, locals }: RequestEvent) {
 	if (target.reviewed) return fail(400, { message: 'You already reviewed this' });
 
 	await addReview(assignmentId, locals.user!.id, rating, String(form.get('comment') ?? '').trim());
-	return { success: true };
+	return { toast: 'Thanks for the review' };
 }

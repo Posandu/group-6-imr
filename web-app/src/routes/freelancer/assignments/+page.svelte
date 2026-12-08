@@ -1,4 +1,7 @@
 <script lang="ts">
+	import Rating from '#lib/components/Rating.svelte';
+	import Briefcase from '@lucide/svelte/icons/briefcase';
+	import Empty from '#lib/components/Empty.svelte';
 	import DueBadge from '#lib/components/DueBadge.svelte';
 	import Status from '#lib/components/Status.svelte';
 	import type { PageProps } from './$types';
@@ -28,7 +31,9 @@
 	</div>
 	<div class="stat">
 		<div class="stat-title">Rating</div>
-		<div class="stat-value">{data.summary.rating ? `★ ${data.summary.rating}` : '–'}</div>
+		<div class="stat-value">
+			{#if data.summary.rating}<Rating value={data.summary.rating} size={22} />{:else}–{/if}
+		</div>
 		<div class="stat-desc"><a href="/freelancer/profile" class="link">See reviews</a></div>
 	</div>
 </div>
@@ -53,7 +58,17 @@
 					<td><Status value={a.status} /></td>
 				</tr>
 			{:else}
-				<tr><td colspan="4" class="empty">No assignments yet</td></tr>
+				<tr>
+					<td colspan="4" class="p-0">
+						<Empty
+							title="No active work yet"
+							text="When a client hires you, the project shows up here."
+							icon={Briefcase}
+							href="/projects"
+							action="Find projects"
+						/>
+					</td>
+				</tr>
 			{/each}
 		</tbody>
 	</table>

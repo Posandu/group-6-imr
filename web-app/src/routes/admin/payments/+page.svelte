@@ -1,4 +1,6 @@
 <script lang="ts">
+	import Wallet from '@lucide/svelte/icons/wallet';
+	import Empty from '#lib/components/Empty.svelte';
 	import { enhance } from '$app/forms';
 	import Pager from '#lib/components/Pager.svelte';
 	import type { PageProps } from './$types';
@@ -73,7 +75,15 @@
 					</td>
 				</tr>
 			{:else}
-				<tr><td colspan="5" class="empty">No payments</td></tr>
+				<tr>
+					<td colspan="5" class="p-0">
+						<Empty
+							title="No payments found"
+							text="Try a different search or status."
+							icon={Wallet}
+						/>
+					</td>
+				</tr>
 			{/each}
 		</tbody>
 	</table>

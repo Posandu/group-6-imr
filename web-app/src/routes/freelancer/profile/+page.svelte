@@ -1,4 +1,7 @@
 <script lang="ts">
+	import { plural } from '#lib/format.ts';
+	import Layers from '@lucide/svelte/icons/layers';
+	import Empty from '#lib/components/Empty.svelte';
 	import { enhance } from '$app/forms';
 	import Reviews from '#lib/components/Reviews.svelte';
 	import type { PageProps } from './$types';
@@ -49,11 +52,6 @@
 
 			<div class="form-actions">
 				<button class="btn btn-primary">Save changes</button>
-				{#if form?.success}
-					<span class="feedback text-success">Saved</span>
-				{:else if form?.message}
-					<span class="feedback text-error">{form.message}</span>
-				{/if}
 			</div>
 		</fieldset>
 	</form>
@@ -107,7 +105,9 @@
 						<tr class:opacity-50={!s.active}>
 							<td>
 								{s.title}
-								<span class="sub">{s.category} · {s.days} days{s.active ? '' : ' · inactive'}</span>
+								<span class="sub">
+									{s.category} · {plural(s.days, 'day')}{s.active ? '' : ' · inactive'}
+								</span>
 							</td>
 							<td class="num">{s.price}</td>
 							<td class="num">
@@ -125,7 +125,15 @@
 							</td>
 						</tr>
 					{:else}
-						<tr><td colspan="3" class="empty">No services added</td></tr>
+						<tr>
+							<td colspan="3" class="p-0">
+								<Empty
+									title="No services yet"
+									text="List a service so clients can request it directly."
+									icon={Layers}
+								/>
+							</td>
+						</tr>
 					{/each}
 				</tbody>
 			</table>

@@ -45,11 +45,6 @@
 
 		<div class="form-actions">
 			<button class="btn btn-primary">Save changes</button>
-			{#if form?.success}
-				<span class="feedback text-success">Saved</span>
-			{:else if form?.message}
-				<span class="feedback text-error">{form.message}</span>
-			{/if}
 		</div>
 	</fieldset>
 </form>

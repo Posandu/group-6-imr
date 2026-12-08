@@ -42,6 +42,8 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 			amount: money(a.agreed_amount),
 			paid: money(a.agreed_amount - a.outstanding),
 			outstanding: money(a.outstanding),
+			paidPercent: Math.round(((a.agreed_amount - a.outstanding) / a.agreed_amount) * 100),
+			reviewed: a.assignment_status === 'Completed' && !reviewAssignment,
 			start: date(a.start_date),
 			due: date(a.end_date)
 		},
@@ -63,7 +65,7 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 			rate: f.hourly_rate == null ? '–' : money(f.hourly_rate) + '/h',
 			experience: f.experience_years,
 			rating: rating(f.avg_rating),
-			matched: f.skills_matched
+			note: `${f.skills_matched} skill${f.skills_matched === 1 ? '' : 's'} matched`
 		}))
 	};
 };
@@ -76,18 +78,20 @@ export const actions: Actions = {
 		const form = await request.formData();
 		const hired = await hireProposal(Number(form.get('proposal')), locals.user!.id);
 		if (!hired) return fail(400, { message: 'That proposal can no longer be accepted' });
-		return { success: true };
+		return { toast: 'Freelancer hired' };
 	},
 	cancel: async ({ params, locals }) => {
 		await cancelProject(Number(params.id), locals.user!.id);
+		return { toast: 'Project cancelled' };
 	},
 	approve: async ({ params, locals }) => {
 		const id = await assignmentOf(Number(params.id));
 		if (id) await approveAssignment(id, locals.user!.id);
+		return { toast: 'Assignment completed' };
 	},
 	dispute: async (event) => {
 		const id = await assignmentOf(Number(event.params.id));
-		if (!id) return fail(400, { disputeMessage: 'Nobody is hired on this project yet' });
+		if (!id) return fail(400, { message: 'Nobody is hired on this project yet' });
 		return disputeAction(event, id);
 	}
 };

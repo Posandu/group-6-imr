@@ -1,40 +1,55 @@
 <script lang="ts">
+	import Rating from '#lib/components/Rating.svelte';
+	import Layers from '@lucide/svelte/icons/layers';
+	import Empty from '#lib/components/Empty.svelte';
 	import Reviews from '#lib/components/Reviews.svelte';
+	import { initials, plural } from '#lib/format.ts';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
 	const f = $derived(data.freelancer);
 </script>
 
-<div class="page-header">
-	<h1>{f.name}</h1>
-	{#if f.rating}<span class="badge badge-soft">★ {f.rating}</span>{/if}
-</div>
-
-<section class="panel mb-5">
-	<dl class="facts">
-		<div>
-			<dt>Rate</dt>
-			<dd>{f.rate}</dd>
+<section class="hero mb-5 rounded-box bg-base-100 ring-1 ring-base-300">
+	<div class="hero-content w-full max-w-none flex-col items-start gap-6 p-6 sm:flex-row lg:p-8">
+		<div class="avatar avatar-placeholder">
+			<div class="w-20 rounded-full bg-primary/10 text-primary">
+				<span class="text-2xl font-medium">{initials(f.name)}</span>
+			</div>
 		</div>
-		<div>
-			<dt>Experience</dt>
-			<dd>{f.experience} yrs</dd>
+		<div class="min-w-0 flex-1">
+			<h1 class="mb-1">{f.name}</h1>
+			<div class="mb-3 flex flex-wrap items-center gap-2">
+				{#if f.rating}
+					<Rating value={f.rating} stars size={16} />
+					<span class="text-sm font-medium tabular-nums">{f.rating}</span>
+					<span class="muted small">({plural(f.reviewCount, 'review')})</span>
+				{:else}
+					<span class="badge badge-ghost">New freelancer</span>
+				{/if}
+				<span class="muted small">· member since {f.joined}</span>
+			</div>
+			{#if f.bio}<p class="prose-block muted mb-6">{f.bio}</p>{/if}
+			<dl class="flex flex-wrap gap-x-10 gap-y-4">
+				<div>
+					<dt class="muted small">Rate</dt>
+					<dd class="text-lg font-medium tabular-nums">{f.rate}</dd>
+				</div>
+				<div>
+					<dt class="muted small">Experience</dt>
+					<dd class="text-lg font-medium">{plural(f.experience, 'yr')}</dd>
+				</div>
+				<div>
+					<dt class="muted small">Completed</dt>
+					<dd class="text-lg font-medium tabular-nums">{plural(f.completed, 'project')}</dd>
+				</div>
+				<div>
+					<dt class="muted small">Working on</dt>
+					<dd class="text-lg font-medium tabular-nums">{plural(f.active, 'project')}</dd>
+				</div>
+			</dl>
 		</div>
-		<div>
-			<dt>Completed</dt>
-			<dd>{f.completed} projects</dd>
-		</div>
-		<div>
-			<dt>Working on</dt>
-			<dd>{f.active}</dd>
-		</div>
-		<div>
-			<dt>Member since</dt>
-			<dd>{f.joined}</dd>
-		</div>
-	</dl>
-	{#if f.bio}<p class="panel-body">{f.bio}</p>{/if}
+	</div>
 </section>
 
 <div class="split">
@@ -62,11 +77,18 @@
 				<tbody>
 					{#each data.services as s (s.id)}
 						<tr>
-							<td>{s.title}<span class="sub">{s.category} · {s.days} days</span></td>
-							<td class="num">{s.price}</td>
+							<td>{s.title}<span class="sub">{s.category} · {plural(s.days, 'day')}</span></td>
+							<td class="num">
+								{s.price}
+								{#if data.user?.role === 'client'}
+									<a href="/client/projects/new?service={s.id}" class="btn ml-3 btn-primary btn-sm">
+										Request
+									</a>
+								{/if}
+							</td>
 						</tr>
 					{:else}
-						<tr><td class="empty">No services listed</td></tr>
+						<tr><td class="p-0"><Empty title="No services listed" icon={Layers} /></td></tr>
 					{/each}
 				</tbody>
 			</table>

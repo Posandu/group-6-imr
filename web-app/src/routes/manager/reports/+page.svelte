@@ -1,4 +1,7 @@
 <script lang="ts">
+	import Rating from '#lib/components/Rating.svelte';
+	import Layers from '@lucide/svelte/icons/layers';
+	import Empty from '#lib/components/Empty.svelte';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -62,7 +65,12 @@
 			<ul class="panel-body ranked">
 				{#each data.byStatus as r (r.label)}
 					<li>
-						<span>{r.label}</span><span class="value">{r.value}</span>
+						<span>
+							{r.label}
+							{#if r.rating}<span class="muted small ml-1">
+									<Rating value={r.rating} size={12} />
+								</span>{/if}
+						</span><span class="value">{r.value}</span>
 						<span class="track"><span style="width: {r.share * 100}%"></span></span>
 					</li>
 				{/each}
@@ -80,7 +88,12 @@
 				<ul class="panel-body ranked">
 					{#each list.rows as r (r.label)}
 						<li>
-							<span>{r.label}</span><span class="value">{r.value}</span>
+							<span>
+								{r.label}
+								{#if r.rating}<span class="muted small ml-1">
+										<Rating value={r.rating} size={12} />
+									</span>{/if}
+							</span><span class="value">{r.value}</span>
 							<span class="track"><span style="width: {r.share * 100}%"></span></span>
 						</li>
 					{:else}
@@ -118,7 +131,9 @@
 						<td class="num">{sv.revenue}<span class="sub">{sv.fees} fees</span></td>
 					</tr>
 				{:else}
-					<tr><td colspan="6" class="empty">No services listed</td></tr>
+					<tr>
+						<td colspan="6" class="p-0"><Empty title="No services listed" icon={Layers} /></td>
+					</tr>
 				{/each}
 			</tbody>
 		</table>

@@ -12,7 +12,7 @@
 	</div>
 	<section class="panel">
 		<div class="panel-body">
-			<p class="mb-1 text-4xl font-semibold opacity-30">{page.status}</p>
+			<p class="mb-1 text-4xl font-medium opacity-30">{page.status}</p>
 			<p class="mb-5">
 				{notFound
 					? (page.error?.message ?? "We couldn't find that page.")

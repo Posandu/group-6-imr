@@ -25,6 +25,8 @@ export const load: PageServerLoad = async ({ params }) => {
 			completed: f.completed_projects,
 			active: f.active_projects,
 			rating: rating(f.avg_rating),
+			stars: Math.round(f.avg_rating ?? 0),
+			reviewCount: f.review_count as number,
 			joined: date(f.created_at)
 		},
 		skills: skills.map((s) => ({ name: s.skill_name, level: s.proficiency_level })),

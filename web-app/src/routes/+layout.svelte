@@ -15,12 +15,13 @@
 	import Scale from '@lucide/svelte/icons/scale';
 	import Search from '@lucide/svelte/icons/search';
 	import Send from '@lucide/svelte/icons/send';
-	import Sparkles from '@lucide/svelte/icons/sparkles';
+	import Layers from '@lucide/svelte/icons/layers';
 	import Tags from '@lucide/svelte/icons/tags';
 	import UserPlus from '@lucide/svelte/icons/user-plus';
 	import UserRound from '@lucide/svelte/icons/user-round';
 	import Users from '@lucide/svelte/icons/users';
 	import Wallet from '@lucide/svelte/icons/wallet';
+	import Toasts from '#lib/components/Toasts.svelte';
 	import type { LayoutProps } from './$types';
 
 	let { data, children }: LayoutProps = $props();
@@ -33,7 +34,7 @@
 	const links: Record<string, Link[]> = {
 		freelancer: [
 			['/projects', 'Find projects', Search],
-			['/services', 'AI services', Sparkles],
+			['/services', 'AI services', Layers],
 			['/freelancer/proposals', 'Proposals', Send],
 			['/freelancer/assignments', 'Assignments', Briefcase],
 			['/freelancer/payments', 'Payments', Wallet],
@@ -42,7 +43,7 @@
 		client: [
 			['/client/projects', 'My projects', FolderKanban],
 			['/client/freelancers', 'Freelancers', Users],
-			['/services', 'AI services', Sparkles],
+			['/services', 'AI services', Layers],
 			['/client/payments', 'Payments', Wallet],
 			['/client/profile', 'Profile', UserRound]
 		],
@@ -57,7 +58,7 @@
 		guest: [
 			['/', 'Home', House],
 			['/projects', 'Browse projects', Search],
-			['/services', 'AI services', Sparkles],
+			['/services', 'AI services', Layers],
 			['/login', 'Log in', LogIn],
 			['/register', 'Register', UserPlus]
 		]
@@ -134,3 +135,5 @@
 		</aside>
 	</div>
 </div>
+
+<Toasts />

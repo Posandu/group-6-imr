@@ -26,18 +26,13 @@ export const categoriesWithOpenProjects = () =>
 
 export const featuredFreelancers = () =>
 	query(`
-		SELECT TOP 4 v.freelancer_id, v.freelancer_name, v.hourly_rate, v.avg_rating,
-		       v.completed_projects, f.bio
+		SELECT TOP 6 v.freelancer_id, v.freelancer_name, v.hourly_rate, v.avg_rating,
+		       v.completed_projects, f.bio, f.experience_years,
+		       (SELECT STRING_AGG(s.skill_name, '|') FROM FREELANCER_SKILL fs
+		        JOIN AI_SKILL s ON s.skill_id = fs.skill_id
+		        WHERE fs.freelancer_id = v.freelancer_id) AS skills
 		FROM vw_FreelancerProjectSummary v
 		JOIN FREELANCER f ON f.user_id = v.freelancer_id
 		JOIN [USER] u     ON u.user_id = v.freelancer_id
 		WHERE u.account_status = 'Active' AND v.avg_rating IS NOT NULL
 		ORDER BY v.avg_rating DESC, v.completed_projects DESC`);
-
-export const latestProjects = () =>
-	query(`
-		SELECT TOP 4 p.project_id, p.title, p.budget_min, p.budget_max, p.deadline, c.category_name
-		FROM PROJECT p
-		JOIN AI_CATEGORY c ON c.category_id = p.category_id
-		WHERE p.project_status = 'Open'
-		ORDER BY p.posted_at DESC`);

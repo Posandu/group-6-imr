@@ -14,10 +14,16 @@ export type ProjectSort = keyof typeof projectSorts;
 export const listOpenProjects = (categoryId: number, skill: string, sort: ProjectSort) =>
 	query(
 		`
-		SELECT p.project_id, p.title, c.category_name, p.budget_min, p.budget_max, p.deadline,
-		       (SELECT COUNT(*) FROM PROPOSAL pr WHERE pr.project_id = p.project_id) AS proposals
+		SELECT p.project_id, p.title, LEFT(p.description, 220) AS summary, c.category_name,
+		       p.budget_min, p.budget_max, p.deadline, p.posted_at,
+		       ISNULL(cl.organization_name, cl.display_name) AS client_name,
+		       (SELECT COUNT(*) FROM PROPOSAL pr WHERE pr.project_id = p.project_id) AS proposals,
+		       (SELECT STRING_AGG(s.skill_name, '|') FROM PROJECT_SKILL ps
+		        JOIN AI_SKILL s ON s.skill_id = ps.skill_id
+		        WHERE ps.project_id = p.project_id) AS skills
 		FROM PROJECT p
 		JOIN AI_CATEGORY c ON c.category_id = p.category_id
+		JOIN CLIENT cl     ON cl.user_id = p.client_id
 		WHERE p.project_status = 'Open'
 		  AND (@categoryId = 0 OR p.category_id = @categoryId)
 		  AND (@skill = '' OR EXISTS (
@@ -34,6 +40,7 @@ export async function getProject(projectId: number) {
 		SELECT p.project_id, p.title, p.description, p.project_status, p.budget_min, p.budget_max,
 		       p.deadline, p.posted_at, c.category_name,
 		       ISNULL(cl.organization_name, cl.display_name) AS client_name,
+		       (SELECT COUNT(*) FROM PROPOSAL pr WHERE pr.project_id = p.project_id) AS proposals,
 		       s.service_id, s.service_title, s.freelancer_id AS service_freelancer_id,
 		       su.full_name AS service_freelancer_name
 		FROM PROJECT p

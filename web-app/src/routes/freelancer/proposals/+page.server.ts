@@ -24,5 +24,6 @@ export const actions: Actions = {
 	withdraw: async ({ request, locals }) => {
 		const form = await request.formData();
 		await withdrawProposal(Number(form.get('id')), locals.user!.id);
+		return { toast: 'Proposal withdrawn' };
 	}
 };

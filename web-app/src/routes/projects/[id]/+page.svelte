@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
+	import Layers from '@lucide/svelte/icons/layers';
 	import Status from '#lib/components/Status.svelte';
 	import type { PageProps } from './$types';
 
@@ -8,44 +9,50 @@
 	const canApply = $derived(data.user?.role === 'freelancer' && p.status === 'Open');
 </script>
 
-<div class="page-header">
-	<h1>{p.title}</h1>
-	<Status value={p.status} />
-</div>
+<section class="hero mb-5 rounded-box bg-base-100 ring-1 ring-base-300">
+	<div class="hero-content w-full max-w-none flex-col items-start gap-6 p-6 lg:p-8">
+		<div class="flex flex-wrap items-center gap-2">
+			<span class="badge badge-soft badge-primary">{p.area}</span>
+			<Status value={p.status} />
+		</div>
+		<div>
+			<h1 class="mb-2">{p.title}</h1>
+			<p class="muted">Posted by {p.client} on {p.posted}</p>
+		</div>
+		<div class="flex w-full flex-wrap items-end gap-x-10 gap-y-4">
+			<div>
+				<p class="muted small">Budget</p>
+				<p class="text-xl font-medium tabular-nums">{p.budget}</p>
+			</div>
+			<div>
+				<p class="muted small">Deadline</p>
+				<p class="text-xl font-medium">{p.deadline}</p>
+			</div>
+			<div>
+				<p class="muted small">Proposals</p>
+				<p class="text-xl font-medium tabular-nums">{p.proposals}</p>
+			</div>
+			{#if canApply && !data.alreadyApplied}
+				<a href="#proposal" class="btn ml-auto btn-primary">Send a proposal</a>
+			{:else if !data.user && p.status === 'Open'}
+				<a href="/login" class="btn ml-auto btn-primary">Log in to apply</a>
+			{/if}
+		</div>
+	</div>
+</section>
+
+{#if p.service}
+	<div role="alert" class="mb-5 alert alert-soft alert-info">
+		<Layers size={18} />
+		<span>
+			Requested from the service <strong>{p.service.title}</strong> by
+			<a href="/freelancers/{p.service.freelancerId}" class="link">{p.service.freelancer}</a>
+		</span>
+	</div>
+{/if}
 
 <div class={canApply ? 'split' : ''}>
 	<section class="panel">
-		<dl class="facts">
-			<div>
-				<dt>Budget</dt>
-				<dd>{p.budget}</dd>
-			</div>
-			<div>
-				<dt>Deadline</dt>
-				<dd>{p.deadline}</dd>
-			</div>
-			<div>
-				<dt>Area</dt>
-				<dd>{p.area}</dd>
-			</div>
-			<div>
-				<dt>Client</dt>
-				<dd>{p.client}</dd>
-			</div>
-			{#if p.service}
-				<div>
-					<dt>Requested service</dt>
-					<dd>
-						{p.service.title}
-						<span class="sub">
-							by <a href="/freelancers/{p.service.freelancerId}" class="link">
-								{p.service.freelancer}
-							</a>
-						</span>
-					</dd>
-				</div>
-			{/if}
-		</dl>
 		<div class="panel-body">
 			<h2>Brief</h2>
 			<p class="prose-block">{p.description}</p>
@@ -61,7 +68,7 @@
 	</section>
 
 	{#if canApply}
-		<section class="panel">
+		<section id="proposal" class="panel scroll-mt-6">
 			<header class="panel-header"><h2>Send a proposal</h2></header>
 			{#if data.alreadyApplied}
 				<p class="panel-body muted">You have already sent a proposal for this project.</p>
@@ -92,11 +99,6 @@
 
 						<div class="form-actions">
 							<button class="btn btn-primary">Send proposal</button>
-							{#if form?.success}
-								<span class="feedback text-success">Proposal sent</span>
-							{:else if form?.message}
-								<span class="feedback text-error">{form.message}</span>
-							{/if}
 						</div>
 					</fieldset>
 				</form>

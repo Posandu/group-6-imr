@@ -9,6 +9,5 @@
 	title="Review the freelancer"
 	subtitle="{data.reviewee} · {data.project}"
 	done={data.reviewed}
-	sent={form?.success}
-	message={form?.message}
+	sent={!!form?.toast}
 />

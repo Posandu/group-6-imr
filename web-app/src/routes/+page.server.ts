@@ -4,9 +4,9 @@ import { homes } from '#lib/roles.ts';
 import {
 	categoriesWithOpenProjects,
 	featuredFreelancers,
-	homeStats,
-	latestProjects
+	homeStats
 } from '#lib/server/controllers/home.ts';
+import { listOpenProjects } from '#lib/server/controllers/projects.ts';
 import type { PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ locals }) => {
@@ -16,7 +16,7 @@ export const load: PageServerLoad = async ({ locals }) => {
 		homeStats(),
 		categoriesWithOpenProjects(),
 		featuredFreelancers(),
-		latestProjects()
+		listOpenProjects(0, '', 'newest')
 	]);
 
 	return {
@@ -26,16 +26,22 @@ export const load: PageServerLoad = async ({ locals }) => {
 			id: f.freelancer_id,
 			name: f.freelancer_name,
 			bio: f.bio,
+			experience: f.experience_years,
+			skills: f.skills ? (f.skills as string).split('|') : [],
 			rate: f.hourly_rate == null ? '' : money(f.hourly_rate) + '/h',
 			rating: rating(f.avg_rating),
-			completed: f.completed_projects
+			note: `${f.completed_projects} completed`
 		})),
-		projects: projects.map((p) => ({
+		projects: projects.slice(0, 6).map((p) => ({
 			id: p.project_id,
 			title: p.title,
+			summary: p.summary,
+			client: p.client_name,
+			skills: p.skills ? (p.skills as string).split('|') : [],
 			area: p.category_name,
 			budget: budget(p.budget_min, p.budget_max),
-			deadline: date(p.deadline)
+			deadline: date(p.deadline),
+			proposals: p.proposals
 		}))
 	};
 };

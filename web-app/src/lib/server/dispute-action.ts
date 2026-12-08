@@ -4,11 +4,11 @@ import { raiseDispute } from './controllers/disputes.ts';
 export async function disputeAction(event: RequestEvent, assignmentId: number) {
 	const form = await event.request.formData();
 	const reason = String(form.get('reason') ?? '').trim();
-	if (!reason) return fail(400, { disputeMessage: 'Describe the problem' });
+	if (!reason) return fail(400, { message: 'Describe the problem' });
 
 	const saved = await raiseDispute(assignmentId, event.locals.user!.id, reason);
-	if (!saved) return fail(400, { disputeMessage: 'There is already an open dispute' });
-	return { disputeSent: true };
+	if (!saved) return fail(400, { message: 'There is already an open dispute' });
+	return { toast: 'Dispute raised, an admin will look into it' };
 }
 
 export const disputeRows = (

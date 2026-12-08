@@ -34,11 +34,13 @@ const userId = async (request: Request) => Number((await request.formData()).get
 export const actions: Actions = {
 	activate: async ({ request }) => {
 		await setUserStatus(await userId(request), 'Active');
+		return { toast: 'Account activated' };
 	},
 	suspend: async ({ request, locals }) => {
 		const id = await userId(request);
 		if (id === locals.user!.id) return fail(400, { message: "You can't suspend yourself" });
 		await setUserStatus(id, 'Suspended');
+		return { toast: 'Account suspended' };
 	},
 	delete: async ({ request, locals }) => {
 		const id = await userId(request);
@@ -52,5 +54,6 @@ export const actions: Actions = {
 				});
 			throw err;
 		}
+		return { toast: 'Account deleted' };
 	}
 };

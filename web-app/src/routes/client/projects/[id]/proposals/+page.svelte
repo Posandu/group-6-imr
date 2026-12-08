@@ -1,7 +1,14 @@
 <script lang="ts">
+	import Rating from '#lib/components/Rating.svelte';
+	import Users from '@lucide/svelte/icons/users';
+	import Send from '@lucide/svelte/icons/send';
+	import Empty from '#lib/components/Empty.svelte';
+	import FreelancerCard from '#lib/components/FreelancerCard.svelte';
+	import { initials, plural } from '#lib/format.ts';
 	import { enhance } from '$app/forms';
 	import DisputePanel from '#lib/components/DisputePanel.svelte';
 	import Status from '#lib/components/Status.svelte';
+	import Tracker from '#lib/components/Tracker.svelte';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
@@ -30,31 +37,24 @@
 	{/if}
 </div>
 
-{#if form?.success}
-	<div class="mb-5 alert alert-soft alert-success">Freelancer hired</div>
-{:else if form?.message}
-	<div class="mb-5 alert alert-soft alert-error">{form.message}</div>
-{/if}
-
 {#if a}
 	<div class="split mb-5">
 		<section class="panel">
 			<header class="panel-header">
-				<h2>Assignment</h2>
+				<h2>Project tracking</h2>
 				<div class="actions"><Status value={a.status} /></div>
 			</header>
+			<Tracker
+				status={a.status}
+				paidPercent={a.paidPercent}
+				reviewed={a.reviewed}
+				paid={a.paid}
+				amount={a.amount}
+			/>
 			<dl class="facts">
 				<div>
 					<dt>Freelancer</dt>
 					<dd><a href="/freelancers/{a.freelancerId}" class="link">{a.freelancer}</a></dd>
-				</div>
-				<div>
-					<dt>Agreed</dt>
-					<dd>{a.amount}</dd>
-				</div>
-				<div>
-					<dt>Paid</dt>
-					<dd>{a.paid}</dd>
 				</div>
 				<div>
 					<dt>Outstanding</dt>
@@ -80,11 +80,7 @@
 			{/if}
 		</section>
 
-		<DisputePanel
-			disputes={data.disputes}
-			sent={form?.disputeSent}
-			message={form?.disputeMessage}
-		/>
+		<DisputePanel disputes={data.disputes} />
 	</div>
 {/if}
 
@@ -93,20 +89,30 @@
 		<h2>Proposals</h2>
 		<div class="actions"><span class="count">{data.proposals.length}</span></div>
 	</header>
-	<table class="table">
-		<thead>
-			<tr><th>Freelancer</th><th>Cover note</th><th class="num">Bid</th><th></th></tr>
-		</thead>
-		<tbody>
-			{#each data.proposals as p (p.id)}
-				<tr>
-					<td class="whitespace-nowrap">
-						<a href="/freelancers/{p.freelancerId}" class="link">{p.freelancer}</a>
-						<span class="sub">{p.rating ? `★ ${p.rating}` : 'No reviews yet'}</span>
-					</td>
-					<td class="max-w-sm">{p.note}</td>
-					<td class="num">{p.bid}<span class="sub">{p.days} days</span></td>
-					<td class="num">
+	<div class="panel-body grid gap-4 lg:grid-cols-2">
+		{#each data.proposals as p (p.id)}
+			<article class="card bg-base-100 card-border">
+				<div class="card-body gap-3">
+					<div class="flex items-center gap-3">
+						<div class="avatar avatar-placeholder">
+							<div class="w-10 rounded-full bg-primary/10 text-primary">
+								<span class="text-sm font-medium">{initials(p.freelancer)}</span>
+							</div>
+						</div>
+						<div class="min-w-0 flex-1">
+							<a href="/freelancers/{p.freelancerId}" class="link font-medium">{p.freelancer}</a>
+							<p class="muted small">
+								{#if p.rating}<Rating value={p.rating} />{:else}No reviews yet{/if} · sent {p.submitted}
+							</p>
+						</div>
+						{#if !(data.open && p.status === 'Pending')}<Status value={p.status} />{/if}
+					</div>
+					<p class="small whitespace-pre-line">{p.note}</p>
+					<div class="mt-auto flex items-center gap-3 border-t border-base-300 pt-3">
+						<div class="flex-1">
+							<strong class="tabular-nums">{p.bid}</strong>
+							<span class="muted small">· {plural(p.days, 'day')}</span>
+						</div>
 						{#if data.open && p.status === 'Pending'}
 							<form method="POST" action="?/select" use:enhance>
 								<input type="hidden" name="proposal" value={p.id} />
@@ -118,16 +124,20 @@
 									Hire
 								</button>
 							</form>
-						{:else}
-							<Status value={p.status} />
 						{/if}
-					</td>
-				</tr>
-			{:else}
-				<tr><td colspan="4" class="empty">No proposals yet</td></tr>
-			{/each}
-		</tbody>
-	</table>
+					</div>
+				</div>
+			</article>
+		{:else}
+			<div class="col-span-full">
+				<Empty
+					title="No proposals yet"
+					text="Freelancers will see this project in their search. Check back soon."
+					icon={Send}
+				/>
+			</div>
+		{/each}
+	</div>
 </section>
 
 {#if data.open}
@@ -136,26 +146,18 @@
 			<h2>Suggested freelancers</h2>
 			<p>matching the required skills</p>
 		</header>
-		<table class="table">
-			<thead>
-				<tr><th>Freelancer</th><th class="num">Skills matched</th><th class="num">Rate</th></tr>
-			</thead>
-			<tbody>
-				{#each data.suggested as f (f.id)}
-					<tr>
-						<td>
-							<a href="/freelancers/{f.id}" class="link">{f.name}</a>
-							<span class="sub">
-								{f.experience} yrs · {f.rating ? `★ ${f.rating}` : 'No reviews yet'}
-							</span>
-						</td>
-						<td class="num">{f.matched}</td>
-						<td class="num">{f.rate}</td>
-					</tr>
-				{:else}
-					<tr><td colspan="3" class="empty">No freelancers with these skills</td></tr>
-				{/each}
-			</tbody>
-		</table>
+		<div class="panel-body grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+			{#each data.suggested as f (f.id)}
+				<FreelancerCard {f} />
+			{:else}
+				<div class="col-span-full">
+					<Empty
+						title="No matching freelancers"
+						text="Nobody has listed these skills yet."
+						icon={Users}
+					/>
+				</div>
+			{/each}
+		</div>
 	</section>
 {/if}

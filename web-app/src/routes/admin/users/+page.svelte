@@ -1,4 +1,7 @@
 <script lang="ts">
+	import { plural } from '#lib/format.ts';
+	import Users from '@lucide/svelte/icons/users';
+	import Empty from '#lib/components/Empty.svelte';
 	import { enhance } from '$app/forms';
 	import Pager from '#lib/components/Pager.svelte';
 	import Status from '#lib/components/Status.svelte';
@@ -36,10 +39,6 @@
 	</div>
 </div>
 
-{#if form?.message}
-	<div class="mb-5 alert alert-soft alert-error">{form.message}</div>
-{/if}
-
 <section class="panel">
 	<header class="panel-header">
 		<div role="tablist" class="tabs-border tabs">
@@ -67,7 +66,7 @@
 					aria-label="Search users"
 				/>
 			</form>
-			<span class="count">{data.total} users</span>
+			<span class="count">{plural(data.total, 'user')}</span>
 		</div>
 	</header>
 	<table class="table">
@@ -109,7 +108,15 @@
 					</td>
 				</tr>
 			{:else}
-				<tr><td colspan="5" class="empty">No users</td></tr>
+				<tr>
+					<td colspan="5" class="p-0">
+						<Empty
+							title="No users found"
+							text="Try a different name, email or role."
+							icon={Users}
+						/>
+					</td>
+				</tr>
 			{/each}
 		</tbody>
 	</table>

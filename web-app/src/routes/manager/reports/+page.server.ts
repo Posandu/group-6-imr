@@ -10,14 +10,19 @@ import {
 } from '#lib/server/controllers/manager/reports.ts';
 import type { PageServerLoad } from './$types';
 
-type Row = { label: string; value: string; share: number };
+type Row = { label: string; value: string; share: number; rating: string | null };
 
 const ranked = <T extends { label: string; n: number }>(
 	rows: T[],
 	format: (row: T) => string
 ): Row[] => {
 	const max = Math.max(...rows.map((r) => r.n), 1);
-	return rows.map((r) => ({ label: r.label, value: format(r), share: r.n / max }));
+	return rows.map((r) => ({
+		label: r.label,
+		value: format(r),
+		share: r.n / max,
+		rating: 'avg_rating' in r && r.avg_rating != null ? Number(r.avg_rating).toFixed(1) : null
+	}));
 };
 
 export const load: PageServerLoad = async () => {
@@ -65,10 +70,7 @@ export const load: PageServerLoad = async () => {
 			current: i === months.length - 1
 		})),
 		byStatus: ranked(byStatus, (r) => String(r.n)),
-		topFreelancers: ranked(
-			freelancers,
-			(r) => money(r.n) + (r.avg_rating != null ? ` · ★ ${r.avg_rating.toFixed(1)}` : '')
-		),
+		topFreelancers: ranked(freelancers, (r) => money(r.n)),
 		popularAreas: ranked(byCategory, (r) => `${r.n} project${r.n === 1 ? '' : 's'}`),
 		topClients: ranked(clients, (r) => money(r.n)),
 		services: services.map((s) => ({

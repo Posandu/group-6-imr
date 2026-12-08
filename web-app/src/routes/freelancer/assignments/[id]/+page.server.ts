@@ -30,6 +30,7 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 			daysLeft: a.days_left,
 			amount: money(a.agreed_amount),
 			paid: money(a.paid),
+			paidPercent: Math.round((a.paid / a.agreed_amount) * 100),
 			status: a.assignment_status
 		},
 		payments: payments.map((pm) => ({

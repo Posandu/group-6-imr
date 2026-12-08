@@ -15,7 +15,7 @@ export const load: PageServerLoad = async ({ url }) => {
 			experience: f.experience_years,
 			skills: f.skills ? (f.skills as string).split('|') : [],
 			rate: money(f.hourly_rate) + '/h',
-			rating: rating(f.avg_rating) ?? '–'
+			rating: rating(f.avg_rating)
 		}))
 	};
 };

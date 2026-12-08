@@ -21,6 +21,6 @@ export const actions: Actions = {
 		if (!p.name || !p.country) return fail(400, { message: 'Name and country are required' });
 
 		await saveClientProfile(locals.user!.id, p);
-		return { success: true };
+		return { toast: 'Profile saved' };
 	}
 };

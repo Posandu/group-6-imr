@@ -67,17 +67,19 @@ export const actions: Actions = {
 			experience
 		});
 		setUser(cookies, { ...locals.user!, name });
-		return { success: true };
+		return { toast: 'Profile saved' };
 	},
 	addSkill: async ({ request, locals }) => {
 		const form = await request.formData();
 		const level = String(form.get('level'));
 		if (!levels.includes(level)) return fail(400, { message: 'Pick a level' });
 		await addFreelancerSkill(locals.user!.id, Number(form.get('skill')), level);
+		return { toast: 'Skill added' };
 	},
 	removeSkill: async ({ request, locals }) => {
 		const form = await request.formData();
 		await removeFreelancerSkill(locals.user!.id, Number(form.get('skill')));
+		return { toast: 'Skill removed' };
 	},
 	addService: async ({ request, locals }) => {
 		const form = await request.formData();
@@ -93,9 +95,11 @@ export const actions: Actions = {
 			price,
 			days
 		});
+		return { toast: 'Service added' };
 	},
 	removeService: async ({ request, locals }) => {
 		const form = await request.formData();
 		await removeService(locals.user!.id, Number(form.get('id')));
+		return { toast: 'Service removed' };
 	}
 };

@@ -18,9 +18,10 @@ export const load: PageServerLoad = async () => {
 };
 
 // turns duplicate / still-in-use errors into a message
-async function save(run: () => Promise<unknown>, inUse: string) {
+async function save(run: () => Promise<unknown>, inUse: string, done: string) {
 	try {
 		await run();
+		return { toast: done };
 	} catch (err) {
 		const n = sqlError(err);
 		if (n === 2627 || n === 2601) return fail(400, { message: 'That name already exists' });
@@ -38,29 +39,37 @@ export const actions: Actions = {
 	addSkill: async ({ request }) => {
 		const { name, form } = await fields(request);
 		if (!name) return fail(400, { message: 'Enter a skill name' });
-		return save(() => addSkill(name, Number(form.get('category'))), '');
+		return save(() => addSkill(name, Number(form.get('category'))), '', 'Skill added');
 	},
 	updateSkill: async ({ request }) => {
 		const { id, name } = await fields(request);
 		if (!name) return fail(400, { message: 'Enter a skill name' });
-		return save(() => renameSkill(id, name), '');
+		return save(() => renameSkill(id, name), '', 'Skill renamed');
 	},
 	deleteSkill: async ({ request }) => {
 		const { id } = await fields(request);
-		return save(() => deleteSkill(id), 'Freelancers or projects still use this skill');
+		return save(
+			() => deleteSkill(id),
+			'Freelancers or projects still use this skill',
+			'Skill deleted'
+		);
 	},
 	addCategory: async ({ request, locals }) => {
 		const { name } = await fields(request);
 		if (!name) return fail(400, { message: 'Enter a category name' });
-		return save(() => addCategory(name, locals.user!.id), '');
+		return save(() => addCategory(name, locals.user!.id), '', 'Category added');
 	},
 	updateCategory: async ({ request }) => {
 		const { id, name } = await fields(request);
 		if (!name) return fail(400, { message: 'Enter a category name' });
-		return save(() => renameCategory(id, name), '');
+		return save(() => renameCategory(id, name), '', 'Category renamed');
 	},
 	deleteCategory: async ({ request }) => {
 		const { id } = await fields(request);
-		return save(() => deleteCategory(id), 'This category still has skills, services or projects');
+		return save(
+			() => deleteCategory(id),
+			'This category still has skills, services or projects',
+			'Category deleted'
+		);
 	}
 };

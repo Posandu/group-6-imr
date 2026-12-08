@@ -1,4 +1,6 @@
 <script lang="ts">
+	import Tag from '@lucide/svelte/icons/tag';
+	import Empty from '#lib/components/Empty.svelte';
 	import { enhance } from '$app/forms';
 	import type { PageProps } from './$types';
 
@@ -8,10 +10,6 @@
 <div class="page-header">
 	<h1>Skills and categories</h1>
 </div>
-
-{#if form?.message}
-	<div class="mb-5 alert alert-soft alert-error">{form.message}</div>
-{/if}
 
 <div class="split">
 	<section class="panel">
@@ -52,7 +50,7 @@
 						<td class="num">{s.freelancers}</td>
 					</tr>
 				{:else}
-					<tr><td colspan="3" class="empty">No skills</td></tr>
+					<tr><td colspan="3" class="p-0"><Empty title="No skills yet" icon={Tag} /></td></tr>
 				{/each}
 			</tbody>
 		</table>
@@ -102,7 +100,7 @@
 						<td class="num">{c.skills}<span class="sub">skills</span></td>
 					</tr>
 				{:else}
-					<tr><td colspan="2" class="empty">No categories</td></tr>
+					<tr><td colspan="2" class="p-0"><Empty title="No categories yet" icon={Tag} /></td></tr>
 				{/each}
 			</tbody>
 		</table>

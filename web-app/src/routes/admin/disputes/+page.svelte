@@ -1,4 +1,6 @@
 <script lang="ts">
+	import ShieldCheck from '@lucide/svelte/icons/shield-check';
+	import Empty from '#lib/components/Empty.svelte';
 	import { enhance } from '$app/forms';
 	import Status from '#lib/components/Status.svelte';
 	import type { PageProps } from './$types';
@@ -55,7 +57,15 @@
 					</td>
 				</tr>
 			{:else}
-				<tr><td colspan="5" class="empty">No disputes</td></tr>
+				<tr>
+					<td colspan="5" class="p-0">
+						<Empty
+							title="No disputes"
+							text="Nothing needs attention right now."
+							icon={ShieldCheck}
+						/>
+					</td>
+				</tr>
 			{/each}
 		</tbody>
 	</table>

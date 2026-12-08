@@ -24,6 +24,9 @@ const act =
 	async ({ request, locals }: { request: Request; locals: App.Locals }) => {
 		const form = await request.formData();
 		await setDisputeStatus(Number(form.get('id')), locals.user!.id, status);
+		return {
+			toast: status === 'Under Review' ? 'Dispute under review' : `Dispute ${status.toLowerCase()}`
+		};
 	};
 
 export const actions: Actions = {

@@ -1,4 +1,6 @@
 <script lang="ts">
+	import Wallet from '@lucide/svelte/icons/wallet';
+	import Empty from '#lib/components/Empty.svelte';
 	import { enhance } from '$app/forms';
 	import Status from '#lib/components/Status.svelte';
 	import { money } from '#lib/format.ts';
@@ -30,7 +32,15 @@
 						<td><Status value={p.status} /></td>
 					</tr>
 				{:else}
-					<tr><td colspan="4" class="empty">No payments yet</td></tr>
+					<tr>
+						<td colspan="4" class="p-0">
+							<Empty
+								title="No payments yet"
+								text="Payments you make to hired freelancers show up here."
+								icon={Wallet}
+							/>
+						</td>
+					</tr>
 				{/each}
 			</tbody>
 		</table>
@@ -59,11 +69,6 @@
 
 			<div class="form-actions">
 				<button class="btn btn-primary">Pay</button>
-				{#if form?.success}
-					<span class="feedback text-success">Payment recorded</span>
-				{:else if form?.message}
-					<span class="feedback text-error">{form.message}</span>
-				{/if}
 			</div>
 		</fieldset>
 	</form>

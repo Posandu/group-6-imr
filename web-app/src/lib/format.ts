@@ -20,3 +20,15 @@ export const date = (d: Date | string | null) =>
 		: '';
 
 export const rating = (r: number | null) => (r == null ? null : r.toFixed(1));
+
+// 'Nimal Perera' -> 'NP'
+export const initials = (name: string) =>
+	name
+		.split(' ')
+		.map((w) => w[0])
+		.slice(0, 2)
+		.join('')
+		.toUpperCase();
+
+// plural(1, 'project') -> '1 project', plural(3, 'project') -> '3 projects'
+export const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;

@@ -41,5 +41,6 @@ export const actions: Actions = {
 		const status = String(form.get('status'));
 		if (!['Pending', 'Completed', 'Failed', 'Refunded'].includes(status)) return fail(400);
 		await setPaymentStatus(Number(form.get('id')), status);
+		return { toast: `Payment marked ${status.toLowerCase()}` };
 	}
 };

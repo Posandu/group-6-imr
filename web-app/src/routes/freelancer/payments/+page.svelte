@@ -1,4 +1,6 @@
 <script lang="ts">
+	import Wallet from '@lucide/svelte/icons/wallet';
+	import Empty from '#lib/components/Empty.svelte';
 	import Status from '#lib/components/Status.svelte';
 	import type { PageProps } from './$types';
 
@@ -40,7 +42,15 @@
 					<td><Status value={p.status} /></td>
 				</tr>
 			{:else}
-				<tr><td colspan="4" class="empty">No payments yet</td></tr>
+				<tr>
+					<td colspan="4" class="p-0">
+						<Empty
+							title="No payments yet"
+							text="Payments from clients appear here once you start work."
+							icon={Wallet}
+						/>
+					</td>
+				</tr>
 			{/each}
 		</tbody>
 	</table>

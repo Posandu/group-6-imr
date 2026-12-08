@@ -51,3 +51,11 @@ SELECT proposal_id, proposal_status FROM PROPOSAL WHERE project_id = 13;
 -- assignment 3 is already fully paid, so this only prints a message
 INSERT INTO PAYMENT (amount, payment_method, payment_status, assignment_id) VALUES (100, 'Card', 'Completed', 3);
 SELECT * FROM PAYMENT WHERE assignment_id = 3;
+
+-- paying the last 600 on assignment 4 completes it and its project
+INSERT INTO PAYMENT (amount, payment_method, payment_status, assignment_id) VALUES (600, 'Bank Transfer', 'Completed', 4);
+SELECT assignment_id, assignment_status, end_date FROM ASSIGNMENT WHERE assignment_id = 4;
+SELECT project_id, project_status FROM PROJECT WHERE project_id = 4;
+
+UPDATE DISPUTE SET dispute_status = 'Resolved' WHERE dispute_id = 6;
+SELECT dispute_id, dispute_status, resolved_at FROM DISPUTE WHERE dispute_id = 6;

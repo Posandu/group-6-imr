@@ -64,3 +64,35 @@ BEGIN
     FROM inserted;
 END;
 GO
+
+-- once an assignment is fully paid, mark it Completed (the update trigger then completes the project)
+CREATE TRIGGER trg_CompleteAssignment
+ON PAYMENT
+AFTER INSERT
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    UPDATE ASSIGNMENT
+    SET assignment_status = 'Completed',
+        end_date = ISNULL(end_date, CAST(GETDATE() AS DATE))
+    WHERE assignment_id IN (SELECT assignment_id FROM inserted)
+      AND assignment_status = 'Active'
+      AND dbo.fn_OutstandingAmount(assignment_id) = 0;
+END;
+GO
+
+CREATE TRIGGER trg_DisputeResolved
+ON DISPUTE
+AFTER UPDATE
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    UPDATE d SET resolved_at = SYSDATETIME()
+    FROM DISPUTE d
+    JOIN inserted i ON i.dispute_id = d.dispute_id
+    WHERE i.dispute_status IN ('Resolved', 'Rejected')
+      AND d.resolved_at IS NULL;
+END;
+GO

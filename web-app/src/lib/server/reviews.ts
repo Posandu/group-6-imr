@@ -1,4 +1,5 @@
-import { error, fail, type RequestEvent } from '@sveltejs/kit';
+import { error, fail, redirect, type RequestEvent } from '@sveltejs/kit';
+import { homes } from '#lib/roles.ts';
 import { date } from '#lib/format.ts';
 import { addReview, getReviewTarget } from './controllers/reviews.ts';
 
@@ -23,7 +24,7 @@ export async function submitReview({ request, params, locals }: RequestEvent) {
 	if (target.reviewed) return fail(400, { message: 'You already reviewed this' });
 
 	await addReview(assignmentId, locals.user!.id, rating, String(form.get('comment') ?? '').trim());
-	return { toast: 'Thanks for the review' };
+	redirect(303, homes[locals.user!.role]);
 }
 
 export const reviewRows = (rows: Record<string, any>[]) =>

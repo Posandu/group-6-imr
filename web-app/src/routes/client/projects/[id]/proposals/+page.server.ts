@@ -34,6 +34,15 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 		title: p.title,
 		status: p.project_status,
 		open: p.project_status === 'Open',
+		// requested from a service: waiting for the freelancer, or declined (saved as Withdrawn)
+		request:
+			p.service_title && p.project_status === 'Open'
+				? {
+						service: p.service_title as string,
+						freelancer: p.service_freelancer as string,
+						declined: p.request_status === 'Withdrawn'
+					}
+				: null,
 		reviewAssignment,
 		assignment: a && {
 			id: a.assignment_id,

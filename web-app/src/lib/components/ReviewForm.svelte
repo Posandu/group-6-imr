@@ -3,13 +3,11 @@
 	let {
 		title,
 		subtitle = '',
-		done = false,
-		sent = false
+		done = false
 	}: {
 		title: string;
 		subtitle?: string;
 		done?: boolean;
-		sent?: boolean;
 	} = $props();
 </script>
 
@@ -19,7 +17,7 @@
 		{#if subtitle}<p class="muted">{subtitle}</p>{/if}
 	</div>
 
-	{#if done && !sent}
+	{#if done}
 		<section class="panel">
 			<p class="panel-body muted">You already reviewed this one.</p>
 		</section>
@@ -44,7 +42,7 @@
 				<textarea id="comment" name="comment" class="textarea" rows="5"></textarea>
 
 				<div class="form-actions">
-					<button class="btn btn-primary" disabled={sent}>Submit review</button>
+					<button class="btn btn-primary">Submit review</button>
 				</div>
 			</fieldset>
 		</form>

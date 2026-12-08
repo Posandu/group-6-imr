@@ -1,4 +1,4 @@
-import { error, fail } from '@sveltejs/kit';
+import { error, fail, redirect } from '@sveltejs/kit';
 import { budget, date } from '#lib/format.ts';
 import {
 	getProject,
@@ -6,12 +6,15 @@ import {
 	listProjectSkills,
 	submitProposal
 } from '#lib/server/controllers/projects.ts';
+import { sqlError } from '#lib/server/db.ts';
 import type { Actions, PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ params, locals }) => {
 	const id = Number(params.id);
 	const p = await getProject(id);
 	if (!p) error(404, 'Project not found');
+
+	if (locals.user?.id === p.client_id) redirect(303, `/client/projects/${id}/proposals`);
 
 	const [skills, alreadyApplied] = await Promise.all([
 		listProjectSkills(id),
@@ -57,7 +60,21 @@ export const actions: Actions = {
 		if (!(bid > 0) || !(days > 0) || !note)
 			return fail(400, { message: 'Bid, days and a cover note are required' });
 
-		await submitProposal(Number(params.id), locals.user.id, bid, days, note);
+		const p = await getProject(Number(params.id));
+		if (!p || p.project_status !== 'Open')
+			return fail(400, { message: 'This project is no longer taking proposals' });
+		if (bid < p.budget_min || bid > p.budget_max)
+			return fail(400, {
+				message: `Your bid must be within the budget, ${budget(p.budget_min, p.budget_max)}`
+			});
+
+		try {
+			await submitProposal(p.project_id, locals.user.id, bid, days, note);
+		} catch (err) {
+			if (sqlError(err) === 2627 || sqlError(err) === 2601)
+				return fail(400, { message: 'You already sent a proposal for this project' });
+			throw err;
+		}
 		return { toast: 'Proposal sent' };
 	}
 };

@@ -3,9 +3,14 @@ import { procedure, query } from '../../db.ts';
 export async function getClientProject(projectId: number, clientId: number) {
 	const [row] = await query(
 		`
-		SELECT project_id, title, project_status, deadline
-		FROM PROJECT
-		WHERE project_id = @projectId AND client_id = @clientId`,
+		SELECT p.project_id, p.title, p.project_status, p.deadline,
+		       s.service_title, su.full_name AS service_freelancer,
+		       (SELECT TOP 1 x.proposal_status FROM PROPOSAL x
+		         WHERE x.project_id = p.project_id AND x.freelancer_id = s.freelancer_id) AS request_status
+		FROM PROJECT p
+		LEFT JOIN AI_SERVICE s ON s.service_id = p.service_id
+		LEFT JOIN [USER] su    ON su.user_id = s.freelancer_id
+		WHERE p.project_id = @projectId AND p.client_id = @clientId`,
 		{ projectId, clientId }
 	);
 	return row;

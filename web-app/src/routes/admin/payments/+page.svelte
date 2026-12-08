@@ -3,6 +3,7 @@
 	import Wallet from '@lucide/svelte/icons/wallet';
 	import Empty from '#lib/components/Empty.svelte';
 	import { enhance } from '$app/forms';
+	import { keep } from '#lib/keep.ts';
 	import Pager from '#lib/components/Pager.svelte';
 	import type { PageProps } from './$types';
 
@@ -59,7 +60,7 @@
 					<td>{p.date}</td>
 					<td class="num">{p.amount}<span class="sub">{p.method} · fee {p.fee}</span></td>
 					<td>
-						<form method="POST" action="?/setStatus" use:enhance>
+						<form method="POST" action="?/setStatus" use:enhance={keep}>
 							<input type="hidden" name="id" value={p.id} />
 							<select
 								name="status"

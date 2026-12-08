@@ -36,7 +36,7 @@ export const listOpenProjects = (categoryId: number, skill: string, sort: Projec
 export async function getProject(projectId: number) {
 	const [row] = await query(
 		`
-		SELECT p.project_id, p.title, p.description, p.project_status, p.budget_min, p.budget_max,
+		SELECT p.project_id, p.client_id, p.title, p.description, p.project_status, p.budget_min, p.budget_max,
 		       p.deadline, p.posted_at, c.category_name,
 		       ISNULL(cl.organization_name, cl.display_name) AS client_name,
 		       (SELECT COUNT(*) FROM PROPOSAL pr WHERE pr.project_id = p.project_id) AS proposals,
@@ -85,6 +85,7 @@ export const submitProposal = (
 		INSERT INTO PROPOSAL (cover_letter, bid_amount, estimated_days, project_id, freelancer_id)
 		SELECT @coverLetter, @bid, @days, project_id, @freelancerId
 		FROM PROJECT
-		WHERE project_id = @projectId AND project_status = 'Open'`,
+		WHERE project_id = @projectId AND project_status = 'Open'
+		  AND @bid BETWEEN budget_min AND budget_max`,
 		{ projectId, freelancerId, bid, days, coverLetter }
 	);

@@ -37,6 +37,26 @@
 	{/if}
 </div>
 
+{#if data.request}
+	<div
+		role="status"
+		class={[
+			'mb-5 alert',
+			data.request.declined
+				? 'border-yellow-400 bg-yellow-300 text-yellow-950'
+				: 'alert-soft alert-info'
+		]}
+	>
+		{#if data.request.declined}
+			{data.request.freelancer} declined your request for {data.request.service}. The project stays
+			open, so other freelancers can still send proposals.
+		{:else}
+			You requested {data.request.service} from {data.request.freelancer}. Once they accept, they're
+			hired and the work starts.
+		{/if}
+	</div>
+{/if}
+
 {#if a}
 	<div class="split mb-5">
 		<section class="panel">

@@ -34,11 +34,13 @@
 			['/freelancer/assignments', 'Assignments', Briefcase],
 			['/freelancer/proposals', 'Proposals', Send],
 			['/freelancer/payments', 'Payments', Wallet],
+			['/freelancer/disputes', 'Disputes', Scale],
 			['/freelancer/profile', 'Profile', UserRound]
 		],
 		client: [
 			['/client/projects', 'My projects', FolderKanban],
 			['/client/payments', 'Payments', Wallet],
+			['/client/disputes', 'Disputes', Scale],
 			['/client/profile', 'Profile', UserRound]
 		],
 		admin: [

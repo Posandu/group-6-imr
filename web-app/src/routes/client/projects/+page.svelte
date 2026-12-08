@@ -42,7 +42,7 @@
 		<tbody>
 			{#each data.projects as p (p.id)}
 				<tr>
-					<td><a href="/projects/{p.id}">{p.title}</a></td>
+					<td><a href="/client/projects/{p.id}/proposals" class="link-hover">{p.title}</a></td>
 					<td class="num">{p.budget}</td>
 					<td>{p.deadline}</td>
 					<td><Status value={p.status} /></td>

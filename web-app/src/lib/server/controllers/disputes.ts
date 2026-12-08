@@ -34,3 +34,21 @@ export async function raiseDispute(assignmentId: number, userId: number, reason:
 	);
 	return row.saved === 1;
 }
+
+export const listUserDisputes = (userId: number) =>
+	query(
+		`
+		SELECT d.dispute_id, d.reason, d.dispute_status, d.created_at, d.resolved_at,
+		       d.assignment_id, pr.project_id, pr.title AS project_title,
+		       ru.full_name AS raised_by_name, hu.full_name AS handled_by_name
+		FROM DISPUTE d
+		JOIN ASSIGNMENT a  ON a.assignment_id = d.assignment_id
+		JOIN PROPOSAL p    ON p.proposal_id = a.proposal_id
+		JOIN PROJECT pr    ON pr.project_id = p.project_id
+		JOIN [USER] ru     ON ru.user_id = d.raised_by
+		LEFT JOIN [USER] hu ON hu.user_id = d.handled_by
+		WHERE @userId IN (p.freelancer_id, pr.client_id)
+		ORDER BY CASE WHEN d.dispute_status IN ('Open', 'Under Review') THEN 0 ELSE 1 END,
+		         d.created_at DESC`,
+		{ userId }
+	);

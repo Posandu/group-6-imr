@@ -2,6 +2,7 @@
 	import Tag from '@lucide/svelte/icons/tag';
 	import Empty from '#lib/components/Empty.svelte';
 	import { enhance } from '$app/forms';
+	import { keep } from '#lib/keep.ts';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -25,7 +26,7 @@
 				{#each data.skills as s (s.skill_id)}
 					<tr>
 						<td>
-							<form method="POST" class="flex items-center gap-1" use:enhance>
+							<form method="POST" class="flex items-center gap-1" use:enhance={keep}>
 								<input type="hidden" name="id" value={s.skill_id} />
 								<input
 									name="name"
@@ -75,7 +76,7 @@
 				{#each data.categories as c (c.category_id)}
 					<tr>
 						<td>
-							<form method="POST" class="flex items-center gap-1" use:enhance>
+							<form method="POST" class="flex items-center gap-1" use:enhance={keep}>
 								<input type="hidden" name="id" value={c.category_id} />
 								<input
 									name="name"

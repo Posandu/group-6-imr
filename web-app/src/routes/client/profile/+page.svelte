@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
+	import { keep } from '#lib/keep.ts';
 	import type { PageProps } from './$types';
 
 	import { clientTypes } from '#lib/constants.ts';
@@ -11,7 +12,7 @@
 	<h1>Profile</h1>
 </div>
 
-<form method="POST" class="panel" use:enhance>
+<form method="POST" class="panel" use:enhance={keep}>
 	<fieldset class="panel-body fieldset">
 		<div class="field-grid">
 			<div>

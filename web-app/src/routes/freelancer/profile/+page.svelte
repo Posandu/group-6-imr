@@ -4,6 +4,7 @@
 	import Layers from '@lucide/svelte/icons/layers';
 	import Empty from '#lib/components/Empty.svelte';
 	import { enhance } from '$app/forms';
+	import { keep } from '#lib/keep.ts';
 	import Reviews from '#lib/components/Reviews.svelte';
 	import type { PageProps } from './$types';
 
@@ -16,7 +17,7 @@
 </div>
 
 <div class="vstack">
-	<form method="POST" action="?/save" class="panel" use:enhance>
+	<form method="POST" action="?/save" class="panel" use:enhance={keep}>
 		<header class="panel-header"><h2>Details</h2></header>
 		<fieldset class="panel-body fieldset">
 			<div class="field-grid">

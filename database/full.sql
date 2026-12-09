@@ -1,4 +1,4 @@
--- PUSL2019 Group 6, AI Projects and Services Freelancing Platform
+-- PUSL2019 Group 66, AI Projects and Services Freelancing Platform
 -- all scripts in one file, in run order (01 to 07)
 
 -- ===== 01_create_tables.sql =====
@@ -885,22 +885,33 @@ EXEC sp_RegisterProject
     @budget_max  = 100000,
     @deadline    = '2027-01-20',
     @skill_ids   = '5,6';
+-- the new project's skills were saved in the same transaction
+SELECT ps.project_id, s.skill_name, ps.required_level
+FROM PROJECT_SKILL ps JOIN AI_SKILL s ON s.skill_id = ps.skill_id
+WHERE ps.project_id = (SELECT MAX(project_id) FROM PROJECT);
 
 SELECT project_id, project_status FROM PROJECT WHERE project_id = 13;
 SELECT proposal_id, proposal_status FROM PROPOSAL WHERE project_id = 13;
 INSERT INTO ASSIGNMENT (start_date, agreed_amount, proposal_id) VALUES ('2026-10-25', 60000.00, 28);
+SELECT * FROM ASSIGNMENT WHERE proposal_id = 28;
 SELECT project_id, project_status FROM PROJECT WHERE project_id = 13;
 SELECT proposal_id, proposal_status FROM PROPOSAL WHERE project_id = 13;
 
 -- assignment 3 is already fully paid, so this only prints a message
+SELECT assignment_id, agreed_amount, dbo.fn_OutstandingAmount(3) AS outstanding FROM ASSIGNMENT WHERE assignment_id = 3;
+SELECT * FROM PAYMENT WHERE assignment_id = 3;
 INSERT INTO PAYMENT (amount, payment_method, payment_status, assignment_id) VALUES (20000, 'Card', 'Completed', 3);
 SELECT * FROM PAYMENT WHERE assignment_id = 3;
 
 -- paying the last 120,000 on assignment 4 completes it and its project
-INSERT INTO PAYMENT (amount, payment_method, payment_status, assignment_id) VALUES (120000, 'Bank Transfer', 'Completed', 4);
-SELECT assignment_id, assignment_status, end_date FROM ASSIGNMENT WHERE assignment_id = 4;
+SELECT assignment_id, assignment_status, dbo.fn_OutstandingAmount(4) AS outstanding FROM ASSIGNMENT WHERE assignment_id = 4;
 SELECT project_id, project_status FROM PROJECT WHERE project_id = 4;
+INSERT INTO PAYMENT (amount, payment_method, payment_status, assignment_id) VALUES (120000, 'Bank Transfer', 'Completed', 4);
+SELECT assignment_id, assignment_status, end_date, dbo.fn_OutstandingAmount(4) AS outstanding FROM ASSIGNMENT WHERE assignment_id = 4;
+SELECT project_id, project_status FROM PROJECT WHERE project_id = 4;
+SELECT TOP 1 payment_id, amount, platform_fee FROM PAYMENT WHERE assignment_id = 4 ORDER BY payment_id DESC;
 
+SELECT dispute_id, dispute_status, resolved_at FROM DISPUTE WHERE dispute_id = 6;
 UPDATE DISPUTE SET dispute_status = 'Resolved' WHERE dispute_id = 6;
 SELECT dispute_id, dispute_status, resolved_at FROM DISPUTE WHERE dispute_id = 6;
 

@@ -2,7 +2,7 @@
 
 **A freelance platform built for AI work.** Clients post machine learning, NLP and computer vision projects, compare proposals from vetted specialists, and pay as milestones get done. Freelancers sell ready-made AI services, track their assignments and get paid. Admins handle users and disputes, and managers get revenue and project reports.
 
-Built by Group 6 for PUSL2019 (Information Management & Retrieval).
+Built by Group 66 for PUSL2019 (Information Management & Retrieval).
 
 ![Homepage](docs/homepage.jpg)
 

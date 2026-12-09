@@ -41,7 +41,7 @@
 
 	<div class="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
 		{#each data.services as s (s.id)}
-			<ServiceCard {s} request />
+			<ServiceCard {s} request={data.user?.role !== 'freelancer'} />
 		{:else}
 			<div class="col-span-full">
 				<Empty

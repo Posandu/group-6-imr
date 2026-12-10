@@ -28,6 +28,10 @@ npm run dev
 
 ## Database
 
+EER diagram: [PNG](docs/eer-diagram.png) · [PDF](docs/eer-diagram.pdf) · [draw.io source](docs/eer-diagram.drawio)
+
+![EER diagram](docs/eer-diagram.png)
+
 SQL Server / Azure SQL. Run `database/full.sql`, or `01`–`06` in order (`00_reset.sql` wipes it first).
 
 | File | Contents |
